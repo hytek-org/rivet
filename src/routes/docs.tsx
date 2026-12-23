@@ -49,8 +49,13 @@ function DocsPage() {
     const nodes = sections.map((s) => document.getElementById(s.id)).filter((node): node is HTMLElement => Boolean(node))
     if (!('IntersectionObserver' in window)) return
     const observer = new IntersectionObserver((entries) => {
-      const current = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]
-       setActive(current.target.id)
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
+      const current = visible.at(0)
+      if (current) {
+        setActive(current.target.id)
+      }
     }, { rootMargin: '-18% 0px -68% 0px' })
     nodes.forEach((node) => observer.observe(node))
     return () => observer.disconnect()
@@ -83,11 +88,10 @@ function DocsPage() {
     <div className="min-h-full bg-[var(--bg-app)] text-[var(--text-primary)]">
       <div className="mx-auto max-w-[1440px] px-4 pb-16 pt-6 sm:px-6 lg:px-8 lg:pt-10">
         <div className="mb-6 flex items-center justify-between border-b border-[var(--border-color)] pb-4 lg:hidden">
-          <Link to="/" className="flex items-center gap-2.5">
-            <span className="flex size-8 items-center justify-center rounded-lg bg-[#17191D] text-sm font-semibold text-white">R</span>
-            <span className="text-sm font-semibold tracking-[-0.03em]">Rivet</span>
-            <span className="border-l border-[var(--border-color)] pl-3 text-xs text-[var(--text-muted)]">Docs</span>
-          </Link>
+          <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text-secondary)]">
+            <BookOpen size={14} className="text-[var(--accent)]" />
+            <span>Documentation Sections</span>
+          </div>
           <button type="button" onClick={() => setMobileOpen((v) => !v)} aria-expanded={mobileOpen} aria-label="Toggle documentation navigation"
             className="inline-flex size-9 items-center justify-center rounded-md border border-[var(--border-color)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-raised)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]">
             <Menu size={16} />
@@ -98,11 +102,7 @@ function DocsPage() {
 
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[205px_minmax(0,720px)] lg:gap-12 xl:grid-cols-[210px_minmax(0,720px)_175px] xl:gap-14">
           <aside className="hidden lg:block">
-            <div className="sticky top-8">
-              <Link to="/" className="mb-9 flex w-fit items-center gap-2.5">
-                <span className="flex size-8 items-center justify-center rounded-lg bg-[#17191D] text-sm font-semibold text-white">R</span>
-                <span className="text-[15px] font-semibold tracking-[-0.035em]">Rivet</span>
-              </Link>
+            <div className="sticky top-20">
               <div className="mb-3 flex items-center gap-2 px-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]"><BookOpen size={12} /> Documentation</div>
               <div className="mb-4 border-t border-[var(--border-color)]" />
               {nav()}
@@ -164,7 +164,7 @@ function DocsPage() {
                 <Heading n="04">Headers &amp; Browser-Restricted Directives</Heading>
                 <p className="text-[13px] leading-7 text-[var(--text-secondary)] sm:text-[14px]">You can configure arbitrary custom request headers. However, because Rivet executes natively in your browser, the W3C Fetch specification forbids frontend code from modifying certain headers:</p>
                 <Note warning icon={<AlertCircle size={15} />} title="Restricted headers">
-                  <p className="font-mono text-[11px] leading-6 text-[var(--text-primary)]">Host, Cookie, Cookie2, Origin, Referer, User-Agent, Date, Connection, Content-Length, Sec-*, Proxy-*</p>
+                  <p className="font-mono text-[11px] leading-6 text-[var(--text-primary)]">Host, Cookie, Cookie2, Set-Cookie, Origin, Referer, Date, Connection, Content-Length, Accept-Charset, Accept-Encoding, Keep-Alive, Transfer-Encoding, Upgrade, Via, Sec-*, Proxy-*</p>
                   <p>Rivet detects these headers in the editor and surfaces an explanatory warning rather than silently discarding them.</p>
                 </Note>
               </section>
@@ -218,7 +218,7 @@ function DocsPage() {
                     <li><strong className="text-[var(--text-primary)]">Private Network Access:</strong> Accessing <Code>localhost</Code> or private IP addresses from an external HTTPS domain is subject to Private Network Access checks in Chrome.</li>
                   </ul>
                 </Note>
-                <p className="text-[13px] leading-7 text-[var(--text-secondary)] sm:text-[14px]">When a request is blocked by CORS, Rivet explicitly explains the failure instead of fabricating a mock 200 OK response.</p>
+                <p className="text-[13px] leading-7 text-[var(--text-secondary)] sm:text-[14px]">When a Fetch rejection occurs, browsers do not expose whether the root cause was CORS, DNS resolution, TLS, or another network error. Rivet reports that limitation honestly and provides actionable troubleshooting guidance instead of fabricating a mock 200 OK response.</p>
               </section>
 
               <section id="history" className="scroll-mt-10">
@@ -246,15 +246,40 @@ function DocsPage() {
                   <Link to="/explore" className="inline-flex h-8 items-center rounded-md border border-[var(--border-color)] px-3 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-raised)]">Explore APIs</Link>
                 </div>
               </div>
-              <div className="mt-9 flex flex-col gap-2 border-t border-[var(--border-color)] pt-4 text-[10px] text-[var(--text-muted)] sm:flex-row sm:items-center sm:justify-between">
+              <div className="mt-9 flex flex-col gap-3 border-t border-[var(--border-color)] pt-4 text-[10px] text-[var(--text-muted)] sm:flex-row sm:items-center sm:justify-between">
                 <span>Rivet · API inspection and testing</span>
-                <Link to="/" className="w-fit transition-colors hover:text-[var(--text-primary)]">Back to workspace <ArrowUpRight className="inline size-3" /></Link>
+                <div className="flex items-center gap-4">
+                  <a
+                    href="https://github.com/hytek-org/rivet"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+                  >
+                    <svg
+                      className="size-3.5 shrink-0"
+                      aria-hidden="true"
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="24"
+                      height="24"
+                      fill="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M12.006 2a9.847 9.847 0 0 0-6.484 2.44 10.32 10.32 0 0 0-3.393 6.17 10.48 10.48 0 0 0 1.317 6.955 10.045 10.045 0 0 0 5.4 4.418c.504.095.683-.223.683-.494 0-.245-.01-1.052-.014-1.908-2.78.62-3.366-1.21-3.366-1.21a2.711 2.711 0 0 0-1.11-1.5c-.907-.637.07-.621.07-.621.317.044.62.163.885.346.266.183.487.426.647.71.135.253.318.476.538.655a2.079 2.079 0 0 0 2.37.196c.045-.52.27-1.006.635-1.37-2.219-.259-4.554-1.138-4.554-5.07a4.022 4.022 0 0 1 1.031-2.75 3.77 3.77 0 0 1 .096-2.713s.839-.275 2.749 1.05a9.26 9.26 0 0 1 5.004 0c1.906-1.325 2.74-1.05 2.74-1.05.37.858.406 1.828.101 2.713a4.017 4.017 0 0 1 1.029 2.75c0 3.939-2.339 4.805-4.564 5.058a2.471 2.471 0 0 1 .679 1.897c0 1.372-.012 2.477-.012 2.814 0 .272.18.592.687.492a10.05 10.05 0 0 0 5.388-4.421 10.473 10.473 0 0 0 1.313-6.948 10.32 10.32 0 0 0-3.39-6.165A9.847 9.847 0 0 0 12.007 2Z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                    <span>Star on GitHub</span>
+                  </a>
+                  <Link to="/" className="w-fit transition-colors hover:text-[var(--text-primary)]">Back to workspace <ArrowUpRight className="inline size-3" /></Link>
+                </div>
               </div>
             </footer>
           </main>
 
           <aside className="hidden xl:block">
-            <div className="sticky top-8 pl-2">
+            <div className="sticky top-20 pl-2">
               <div className="mb-4 text-[10px] font-semibold uppercase tracking-[0.13em] text-[var(--text-muted)]">On this page</div>
               <nav aria-label="On this page" className="space-y-1 border-l border-[var(--border-color)]">
                 {sections.map((s) => (

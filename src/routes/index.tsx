@@ -199,7 +199,7 @@ function IndexPage() {
                     Response
                   </span>
                   <span className="pb-2 text-[var(--text-muted)]">Headers</span>
-                  <span className="pb-2 text-[var(--text-muted)]">Cookies</span>
+                  <span className="pb-2 text-[var(--text-muted)]">Metadata</span>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">

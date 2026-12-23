@@ -19,6 +19,12 @@ interface RequestBuilderProps {
 }
 
 const METHODS: HttpMethod[] = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']
+const TIMEOUT_OPTIONS = [
+  { label: '10s', value: 10_000 },
+  { label: '30s', value: 30_000 },
+  { label: '60s', value: 60_000 },
+  { label: '120s', value: 120_000 },
+]
 
 export function RequestBuilder({
   config,
@@ -56,16 +62,14 @@ export function RequestBuilder({
   }
 
   return (
-    <div className="border border-[var(--border-color)] rounded-lg bg-[var(--bg-surface)] shadow-xs overflow-hidden">
-      {/* Top Request Bar: Method selector, URL input, Send Button */}
-      <form
-        onSubmit={handleSubmit}
-        className="p-3 border-b border-[var(--border-color)]"
-      >
+    <div className="min-w-0">
+      {/* Top Request Bar: unified single-surface row */}
+      <form onSubmit={handleSubmit} className="pb-4">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
           {/* Method Selector */}
           <div className="relative shrink-0 w-full sm:w-28">
             <select
+              aria-label="HTTP method"
               value={config.method}
               onChange={(e) =>
                 onChange({ method: e.target.value as HttpMethod })
@@ -85,6 +89,7 @@ export function RequestBuilder({
           <div className="relative flex-1 flex items-center">
             <input
               type="text"
+              aria-label="Request URL"
               value={config.url}
               onChange={(e) => onChange({ url: e.target.value })}
               placeholder="https://api.example.com/v1/resource"
@@ -106,6 +111,26 @@ export function RequestBuilder({
                 <X className="size-3.5" />
               </button>
             )}
+          </div>
+
+          {/* Timeout Selector */}
+          <div className="relative shrink-0 w-full sm:w-20">
+            <select
+              aria-label="Request timeout"
+              title="Request timeout"
+              value={config.timeoutMs ?? 30_000}
+              onChange={(e) =>
+                onChange({ timeoutMs: Number(e.target.value) })
+              }
+              disabled={isLoading}
+              className="w-full h-9 px-2 font-mono text-xs border border-[var(--border-color)] rounded bg-[var(--bg-surface-raised)] text-[var(--text-secondary)] outline-none focus:border-[var(--accent)] cursor-pointer"
+            >
+              {TIMEOUT_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
           </div>
 
           {/* Send / Cancel Button */}
@@ -147,19 +172,25 @@ export function RequestBuilder({
       </form>
 
       {/* Request Configuration Tabs */}
-      <div className="flex items-center px-3 border-b border-[var(--border-color)] bg-[var(--bg-surface-raised)] gap-1">
+      <div
+        role="tablist"
+        aria-label="Request configuration"
+        className="flex items-center border-b border-[var(--border-color)] gap-4 overflow-x-auto"
+      >
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === 'params'}
           onClick={() => onChangeTab('params')}
-          className={`flex items-center gap-1.5 px-3 py-2 text-xs font-medium border-b-2 transition-colors ${
+          className={`flex items-center gap-1.5 py-2.5 text-xs font-medium border-b-2 -mb-px transition-colors shrink-0 ${
             activeTab === 'params'
-              ? 'border-[var(--accent)] text-[var(--text-primary)] font-semibold'
+              ? 'border-[var(--accent)] text-[var(--text-primary)]'
               : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
           }`}
         >
           <span>Params</span>
           {enabledParamsCount > 0 && (
-            <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-[var(--accent)]/15 text-[var(--accent)]">
+            <span className="text-[10px] font-mono tabular-nums text-[var(--text-muted)]">
               {enabledParamsCount}
             </span>
           )}
@@ -167,16 +198,18 @@ export function RequestBuilder({
 
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === 'headers'}
           onClick={() => onChangeTab('headers')}
-          className={`flex items-center gap-1.5 px-3 py-2 text-xs font-medium border-b-2 transition-colors ${
+          className={`flex items-center gap-1.5 py-2.5 text-xs font-medium border-b-2 -mb-px transition-colors shrink-0 ${
             activeTab === 'headers'
-              ? 'border-[var(--accent)] text-[var(--text-primary)] font-semibold'
+              ? 'border-[var(--accent)] text-[var(--text-primary)]'
               : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
           }`}
         >
           <span>Headers</span>
           {enabledHeadersCount > 0 && (
-            <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-[var(--accent)]/15 text-[var(--accent)]">
+            <span className="text-[10px] font-mono tabular-nums text-[var(--text-muted)]">
               {enabledHeadersCount}
             </span>
           )}
@@ -184,10 +217,12 @@ export function RequestBuilder({
 
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === 'body'}
           onClick={() => onChangeTab('body')}
-          className={`flex items-center gap-1.5 px-3 py-2 text-xs font-medium border-b-2 transition-colors ${
+          className={`flex items-center gap-1.5 py-2.5 text-xs font-medium border-b-2 -mb-px transition-colors shrink-0 ${
             activeTab === 'body'
-              ? 'border-[var(--accent)] text-[var(--text-primary)] font-semibold'
+              ? 'border-[var(--accent)] text-[var(--text-primary)]'
               : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
           }`}
         >
@@ -199,10 +234,12 @@ export function RequestBuilder({
 
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === 'auth'}
           onClick={() => onChangeTab('auth')}
-          className={`flex items-center gap-1.5 px-3 py-2 text-xs font-medium border-b-2 transition-colors ${
+          className={`flex items-center gap-1.5 py-2.5 text-xs font-medium border-b-2 -mb-px transition-colors shrink-0 ${
             activeTab === 'auth'
-              ? 'border-[var(--accent)] text-[var(--text-primary)] font-semibold'
+              ? 'border-[var(--accent)] text-[var(--text-primary)]'
               : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
           }`}
         >
@@ -214,7 +251,7 @@ export function RequestBuilder({
       </div>
 
       {/* Active Tab Panel */}
-      <div className="p-4">
+      <div role="tabpanel" className="pt-4">
         {activeTab === 'params' && (
           <QueryEditor
             params={config.params}
@@ -226,6 +263,7 @@ export function RequestBuilder({
           <HeadersEditor
             headers={config.headers}
             onChange={(headers) => onChange({ headers })}
+            hasActiveAuth={hasAuth}
           />
         )}
 

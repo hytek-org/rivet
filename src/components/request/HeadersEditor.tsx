@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button'
 interface HeadersEditorProps {
   headers: KeyValuePair[]
   onChange: (headers: KeyValuePair[]) => void
+  hasActiveAuth?: boolean
 }
 
 const COMMON_HEADER_KEYS = [
@@ -20,7 +21,11 @@ const COMMON_HEADER_KEYS = [
   'X-API-Key',
 ]
 
-export function HeadersEditor({ headers, onChange }: HeadersEditorProps) {
+export function HeadersEditor({
+  headers,
+  onChange,
+  hasActiveAuth = false,
+}: HeadersEditorProps) {
   const handleToggle = (id: string) => {
     onChange(
       headers.map((h) => (h.id === id ? { ...h, enabled: !h.enabled } : h)),
@@ -174,6 +179,21 @@ export function HeadersEditor({ headers, onChange }: HeadersEditorProps) {
           </div>
         </div>
       )}
+
+      {headers.some(
+        (h) => h.enabled && h.key.trim().toLowerCase() === 'authorization',
+      ) &&
+        hasActiveAuth && (
+          <div className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-800 dark:text-amber-300">
+            <AlertTriangle className="size-3.5 shrink-0 mt-0.5" />
+            <span>
+              An active configuration in the <strong>Auth</strong> tab will
+              override the manual{' '}
+              <code className="font-mono">Authorization</code> header when
+              sending.
+            </span>
+          </div>
+        )}
 
       {/* Explanatory note about browser restricted headers */}
       <div className="text-[11px] text-[var(--text-muted)] leading-relaxed">

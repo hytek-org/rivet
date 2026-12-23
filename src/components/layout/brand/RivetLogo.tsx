@@ -8,7 +8,7 @@ interface LogoProps {
 
 const INK = "var(--text-primary, #17191D)";
 const SURFACE = "var(--bg-surface, #F5F5F3)";
-const BLUE = "var(--rivet-blue, #4776A8)";
+const BLUE = "var(--accent, #4776A8)";
 
 /**
  * RIVET — Original geometric brand symbol.

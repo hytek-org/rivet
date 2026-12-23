@@ -38,6 +38,7 @@ export interface HttpRequestConfig {
   bodyType: BodyType
   body: string
   auth: AuthConfig
+  timeoutMs?: number
 }
 
 export interface HttpResponse {
@@ -47,8 +48,11 @@ export interface HttpResponse {
   rawBody: string
   data: unknown | null
   isJson: boolean
+  isBinary?: boolean
+  jsonParseError?: string
   contentType: string
   sizeBytes: number
+  sizeSource: 'decoded' | 'content-length' | 'binary' | 'empty'
   durationMs: number
   timestamp: number
   requestUrl: string
@@ -56,7 +60,15 @@ export interface HttpResponse {
 }
 
 export type HttpErrorKind =
-  'network' | 'cors' | 'abort' | 'timeout' | 'invalid_url' | 'parse' | 'unknown'
+  | 'network'
+  | 'cors'
+  | 'mixed_content'
+  | 'abort'
+  | 'timeout'
+  | 'invalid_url'
+  | 'invalid_header'
+  | 'parse'
+  | 'unknown'
 
 export interface HttpError {
   kind: HttpErrorKind

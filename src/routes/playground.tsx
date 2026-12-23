@@ -1,15 +1,9 @@
 import * as React from 'react'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import {
-  Activity,
   Check,
-  Clock3,
-  Command,
-  Globe2,
   History,
   Share2,
-  ShieldCheck,
-  Terminal,
 } from 'lucide-react'
 
 import type {
@@ -18,13 +12,20 @@ import type {
   HttpResponse,
   HttpError,
 } from '@/lib/http/types'
-import { executeHttpRequest, parseQueryParamsFromUrl } from '@/lib/http/client'
-import { recordRequestHistory } from '@/lib/history/storage'
+import {
+  DEFAULT_TIMEOUT_MS,
+  executeHttpRequest,
+  isValidUrl,
+  parseQueryParamsFromUrl,
+} from '@/lib/http/client'
+import { CURATED_ENDPOINTS } from '@/lib/catalogue/endpoints'
+import { getHistoryItemById, recordRequestHistory } from '@/lib/history/storage'
 import type { HistoryItem } from '@/lib/history/types'
 import { RequestBuilder } from '@/components/request/RequestBuilder'
 import { ResponseViewer } from '@/components/response/ResponseViewer'
 import { HistoryPanel } from '@/components/history/HistoryPanel'
 import { Button } from '@/components/ui/Button'
+import { copyToClipboard } from '@/lib/utils'
 
 interface PlaygroundSearch {
   url?: string
@@ -32,6 +33,8 @@ interface PlaygroundSearch {
   tab?: 'params' | 'headers' | 'body' | 'auth'
   respTab?: 'body' | 'headers' | 'metadata'
   q?: string
+  example?: string
+  history?: string
 }
 
 const DEFAULT_URL = 'https://jsonplaceholder.typicode.com/posts/1'
@@ -44,10 +47,7 @@ export const Route = createFileRoute('/playground')({
     const validRespTabs = ['body', 'headers', 'metadata']
 
     return {
-      url:
-        typeof search.url === 'string' && search.url.trim()
-          ? search.url
-          : DEFAULT_URL,
+      url: typeof search.url === 'string' ? search.url : DEFAULT_URL,
       method:
         typeof search.method === 'string' &&
         validMethods.includes(search.method as HttpMethod)
@@ -63,6 +63,8 @@ export const Route = createFileRoute('/playground')({
           ? (search.respTab as PlaygroundSearch['respTab'])
           : 'body',
       q: typeof search.q === 'string' ? search.q : undefined,
+      example: typeof search.example === 'string' ? search.example : undefined,
+      history: typeof search.history === 'string' ? search.history : undefined,
     }
   },
   component: PlaygroundPage,
@@ -76,7 +78,53 @@ function PlaygroundPage() {
   const shareResetTimerRef = React.useRef<number | null>(null)
 
   const [config, setConfig] = React.useState<HttpRequestConfig>(() => {
-    const initialUrl = search.url || DEFAULT_URL
+    if (search.history) {
+      const histItem = getHistoryItemById(search.history)
+      if (histItem) {
+        return {
+          url: histItem.url,
+          method: histItem.method,
+          params: histItem.params.map((p) => ({ ...p })),
+          headers: histItem.headers.map((h) => ({ ...h })),
+          bodyType: histItem.bodyType,
+          body: histItem.body || '',
+          auth: { type: 'none' },
+          timeoutMs: DEFAULT_TIMEOUT_MS,
+        }
+      }
+    }
+
+    if (search.example) {
+      const ep = CURATED_ENDPOINTS.find((item) => item.id === search.example)
+      if (ep) {
+        return {
+          url: ep.url,
+          method: ep.method,
+          params: ep.sampleParams
+            ? ep.sampleParams.map((p, idx) => ({
+                id: `example-param-${idx}`,
+                key: p.key,
+                value: p.value,
+                enabled: p.enabled,
+              }))
+            : parseQueryParamsFromUrl(ep.url),
+          headers: [
+            {
+              id: 'hdr-accept',
+              key: 'Accept',
+              value: 'application/json',
+              enabled: true,
+            },
+          ],
+          bodyType: ep.sampleBody ? 'json' : 'none',
+          body: ep.sampleBody || '',
+          auth: { type: 'none' },
+          timeoutMs: DEFAULT_TIMEOUT_MS,
+        }
+      }
+    }
+
+    const initialUrl = search.url ?? DEFAULT_URL
 
     return {
       url: initialUrl,
@@ -93,6 +141,7 @@ function PlaygroundPage() {
       bodyType: 'none',
       body: '',
       auth: { type: 'none' },
+      timeoutMs: DEFAULT_TIMEOUT_MS,
     }
   })
 
@@ -110,29 +159,75 @@ function PlaygroundPage() {
   const [sharedCopied, setSharedCopied] = React.useState(false)
   const [shareFailed, setShareFailed] = React.useState(false)
 
-  // Keep the editor in sync when a shared URL or Explore link changes the route.
+  // Keep the editor in sync when a shared URL, Explore example, or History link changes the route.
   React.useEffect(() => {
-    setConfig((previous) => {
-      const urlChanged = Boolean(search.url && search.url !== previous.url)
-      let nextUrl = search.url || previous.url
+    if (search.history) {
+      const histItem = getHistoryItemById(search.history)
+      if (histItem) {
+        setConfig({
+          url: histItem.url,
+          method: histItem.method,
+          params: histItem.params.map((p) => ({ ...p })),
+          headers: histItem.headers.map((h) => ({ ...h })),
+          bodyType: histItem.bodyType,
+          body: histItem.body || '',
+          auth: { type: 'none' },
+          timeoutMs: DEFAULT_TIMEOUT_MS,
+        })
+        return
+      }
+    }
 
-      if (search.q && (!search.url || !search.url.includes('?'))) {
+    if (search.example) {
+      const ep = CURATED_ENDPOINTS.find((item) => item.id === search.example)
+      if (ep) {
+        setConfig((previous) => ({
+          ...previous,
+          url: ep.url,
+          method: ep.method,
+          params: ep.sampleParams
+            ? ep.sampleParams.map((p, idx) => ({
+                id: `example-param-${idx}`,
+                key: p.key,
+                value: p.value,
+                enabled: p.enabled,
+              }))
+            : parseQueryParamsFromUrl(ep.url),
+          bodyType: ep.sampleBody ? 'json' : 'none',
+          body: ep.sampleBody || '',
+          auth: { type: 'none' },
+        }))
+        return
+      }
+    }
+
+    setConfig((previous) => {
+      const incomingUrl = search.url
+      const urlChanged =
+        incomingUrl !== undefined && incomingUrl !== previous.url
+      let nextUrl = incomingUrl ?? previous.url
+
+      if (search.q && (!incomingUrl || !incomingUrl.includes('?'))) {
         const separator = nextUrl.includes('?') ? '&' : '?'
         nextUrl = `${nextUrl}${separator}${search.q.replace(/^\?/, '')}`
+      }
+
+      if (!urlChanged && !search.q && search.method === previous.method) {
+        return previous
       }
 
       return {
         ...previous,
         url: nextUrl,
         method: search.method || previous.method,
-        params: urlChanged || search.q
-          ? parseQueryParamsFromUrl(nextUrl)
-          : previous.params,
+        params:
+          urlChanged || search.q
+            ? parseQueryParamsFromUrl(nextUrl)
+            : previous.params,
       }
     })
-  }, [search.url, search.method, search.q])
+  }, [search.url, search.method, search.q, search.example, search.history])
 
-  // Keep tab state aligned when a route is opened from a shared link.
   React.useEffect(() => {
     if (search.tab) setRequestTab(search.tab)
     if (search.respTab) setResponseTab(search.respTab)
@@ -182,7 +277,6 @@ function PlaygroundPage() {
   }
 
   const executeRequest = async () => {
-    // Only the newest request is allowed to update the visible result.
     abortControllerRef.current?.abort()
 
     const controller = new AbortController()
@@ -258,7 +352,8 @@ function PlaygroundPage() {
       headers: item.headers.map((header) => ({ ...header })),
       bodyType: item.bodyType,
       body: item.body || '',
-      auth: { type: 'none' }, // Credentials are intentionally not restored from history.
+      auth: { type: 'none' },
+      timeoutMs: DEFAULT_TIMEOUT_MS,
     }
 
     setConfig(nextConfig)
@@ -273,8 +368,8 @@ function PlaygroundPage() {
   }
 
   const handleShareUrl = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href)
+    const ok = await copyToClipboard(window.location.href)
+    if (ok) {
       setSharedCopied(true)
       setShareFailed(false)
 
@@ -285,206 +380,117 @@ function PlaygroundPage() {
       shareResetTimerRef.current = window.setTimeout(() => {
         setSharedCopied(false)
       }, 2200)
-    } catch {
+    } else {
       setSharedCopied(false)
       setShareFailed(true)
     }
   }
 
-  const responseState = isLoading
-    ? 'Receiving response'
-    : error
-      ? 'Request issue'
-      : response
-        ? 'Response received'
-        : 'Awaiting request'
+  const executeRequestRef = React.useRef(executeRequest)
+  executeRequestRef.current = executeRequest
+
+  React.useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (
+        (event.metaKey || event.ctrlKey) &&
+        event.key === 'Enter' &&
+        !event.repeat &&
+        !event.isComposing
+      ) {
+        if (!isLoading && config.url.trim() && isValidUrl(config.url)) {
+          event.preventDefault()
+          void executeRequestRef.current()
+        }
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isLoading, config.url])
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-[var(--bg-app)]">
-      <div className="mx-auto w-full max-w-[1480px] px-4 pb-12 pt-8 sm:px-6 sm:pt-10 lg:px-8 lg:pt-12">
-        {/* Page heading and actions */}
-        <header className="mb-8 flex flex-col gap-5 border-b border-[var(--border-color)] pb-7 lg:mb-8 lg:flex-row lg:items-end lg:justify-between">
+    <div className="min-h-[calc(100vh-3.75rem)] bg-[var(--bg-app)]">
+      <div className="mx-auto w-full max-w-[1440px] px-4 pb-12 pt-6 sm:px-6 lg:px-8">
+        {/* Compact workspace header */}
+        <header className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-color)] pb-4">
           <div className="min-w-0">
-            <div className="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
-              <span className="inline-flex size-6 items-center justify-center rounded-md border border-[var(--border-color)] bg-[var(--bg-surface)] text-[var(--accent)]">
-                <Terminal size={13} strokeWidth={2} />
-              </span>
-              Rivet workspace
-              <span className="text-[var(--text-muted)]/50">/</span>
+            <h1 className="text-lg font-semibold tracking-[-0.025em] text-[var(--text-primary)]">
               Playground
-            </div>
-
-            <h1 className="text-3xl font-semibold tracking-[-0.045em] text-[var(--text-primary)] sm:text-4xl">
-              API Playground
             </h1>
-            <p className="mt-2 max-w-2xl text-sm font-medium leading-6 text-[var(--text-secondary)] sm:text-[15px]">
-              Compose a request, send it from your browser, and inspect the
-              response — all in one focused workspace.
+            <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+              Direct browser HTTP workspace · <kbd className="font-mono">⌘↵</kbd>{' '}
+              to send
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               size="sm"
               onClick={handleShareUrl}
               title="Copy shareable link"
-              className="h-9 rounded-lg px-3 font-semibold"
+              className="h-8 px-2.5 text-xs font-medium text-[var(--text-secondary)]"
             >
               {sharedCopied ? (
-                <Check className="mr-2 size-3.5 text-emerald-500" />
+                <Check className="size-3.5 text-[var(--success)]" />
               ) : (
-                <Share2 className="mr-2 size-3.5" />
+                <Share2 className="size-3.5" />
               )}
-              {sharedCopied ? 'Link copied' : 'Share'}
+              <span>{sharedCopied ? 'Copied' : 'Share'}</span>
             </Button>
 
             <Button
               type="button"
-              variant="secondary"
+              variant="ghost"
               size="sm"
               onClick={() => setHistoryOpen(true)}
-              className="h-9 rounded-lg px-3 font-semibold"
+              className="h-8 px-2.5 text-xs font-medium text-[var(--text-secondary)]"
             >
-              <History className="mr-2 size-3.5 text-[var(--accent)]" />
-              History
+              <History className="size-3.5" />
+              <span>History</span>
             </Button>
           </div>
         </header>
 
         {shareFailed && (
-          <p role="status" className="-mt-5 mb-5 text-xs font-medium text-amber-600 dark:text-amber-400">
+          <p
+            role="status"
+            className="mb-4 text-xs text-[var(--warning)]"
+          >
             Unable to copy the link. Check your browser clipboard permissions.
           </p>
         )}
 
-        {/* Lightweight product/runtime context */}
-        <div className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-[var(--text-muted)]">
-          <span className="inline-flex items-center gap-2">
-            <span className="size-1.5 rounded-full bg-emerald-500" />
-            Browser-based execution
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Globe2 className="size-3.5" />
-            Native Fetch API
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <ShieldCheck className="size-3.5" />
-            Credentials excluded from history
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Command className="size-3.5" />
-            Quick actions: ⌘K
-          </span>
-        </div>
-
-        {/* Workspace: request editor and response inspector */}
-        <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)]">
+        {/* Open two-pane workspace separated by a hairline divider */}
+        <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] xl:gap-0">
           <section
             aria-label="Request Builder"
-            className="min-w-0 overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] shadow-[0_8px_30px_-24px_rgba(0,0,0,0.28)]"
+            className="min-w-0 xl:pr-7"
           >
-            <div className="flex min-h-14 items-center justify-between gap-3 border-b border-[var(--border-color)] px-4 py-3 sm:px-5">
-              <div className="flex min-w-0 items-center gap-3">
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[var(--accent)]/10 text-xs font-bold text-[var(--accent)]">
-                  01
-                </span>
-                <div className="min-w-0">
-                  <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-                    Request builder
-                  </h2>
-                  <p className="mt-0.5 text-[11px] font-medium text-[var(--text-muted)]">
-                    Configure method, URL, headers, and payload
-                  </p>
-                </div>
-              </div>
-              <span className="hidden items-center gap-1.5 rounded-full border border-[var(--border-color)] bg-[var(--bg-app)] px-2.5 py-1 text-[10px] font-semibold text-[var(--text-muted)] sm:inline-flex">
-                <Activity className="size-3" />
-                HTTP client
-              </span>
-            </div>
-
-            <div className="min-w-0 p-3 sm:p-4">
-              <RequestBuilder
-                config={config}
-                isLoading={isLoading}
-                onChange={handleConfigChange}
-                onSend={executeRequest}
-                onCancel={handleCancelRequest}
-                activeTab={requestTab}
-                onChangeTab={handleTabChange}
-              />
-            </div>
+            <RequestBuilder
+              config={config}
+              isLoading={isLoading}
+              onChange={handleConfigChange}
+              onSend={executeRequest}
+              onCancel={handleCancelRequest}
+              activeTab={requestTab}
+              onChangeTab={handleTabChange}
+            />
           </section>
 
           <section
             aria-label="Response Inspector"
             aria-busy={isLoading}
-            className="min-w-0 overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] shadow-[0_8px_30px_-24px_rgba(0,0,0,0.28)]"
+            className="min-w-0 border-t border-[var(--border-color)] pt-7 xl:border-l xl:border-t-0 xl:pl-7 xl:pt-0"
           >
-            <div className="flex min-h-14 items-center justify-between gap-3 border-b border-[var(--border-color)] px-4 py-3 sm:px-5">
-              <div className="flex min-w-0 items-center gap-3">
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[var(--bg-surface-raised)] text-xs font-bold text-[var(--text-secondary)]">
-                  02
-                </span>
-                <div className="min-w-0">
-                  <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-                    Response inspector
-                  </h2>
-                  <p className="mt-0.5 text-[11px] font-medium text-[var(--text-muted)]">
-                    Status, headers, timing, and response body
-                  </p>
-                </div>
-              </div>
-
-              <span
-                role="status"
-                aria-live="polite"
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold ${
-                  isLoading
-                    ? 'border-[var(--accent)]/25 bg-[var(--accent)]/10 text-[var(--accent)]'
-                    : error
-                      ? 'border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-400'
-                      : response
-                        ? 'border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-                        : 'border-[var(--border-color)] bg-[var(--bg-app)] text-[var(--text-muted)]'
-                }`}
-              >
-                {isLoading ? (
-                  <span className="size-1.5 animate-pulse rounded-full bg-current" />
-                ) : response ? (
-                  <Check className="size-3" />
-                ) : error ? (
-                  <span className="size-1.5 rounded-full bg-current" />
-                ) : (
-                  <Clock3 className="size-3" />
-                )}
-                {responseState}
-              </span>
-            </div>
-
-            <div className="min-w-0 p-3 sm:p-4">
-              <ResponseViewer
-                response={response}
-                error={error}
-                isLoading={isLoading}
-                activeTab={responseTab}
-                onChangeTab={handleRespTabChange}
-              />
-            </div>
+            <ResponseViewer
+              response={response}
+              error={error}
+              isLoading={isLoading}
+              activeTab={responseTab}
+              onChangeTab={handleRespTabChange}
+            />
           </section>
-        </div>
-
-        <div className="mt-5 flex flex-col gap-2 border-t border-[var(--border-color)] pt-4 text-[11px] font-medium text-[var(--text-muted)] sm:flex-row sm:items-center sm:justify-between">
-          <span>
-            Requests run from this browser. API availability and CORS policies
-            are controlled by the destination server.
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Clock3 className="size-3" />
-            Ready for your next request
-          </span>
         </div>
       </div>
 

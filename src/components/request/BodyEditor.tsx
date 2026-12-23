@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { CheckCircle2, AlertCircle, Wand2, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { validateJsonBody } from '@/lib/http/client'
 import type { HttpMethod, BodyType } from '@/lib/http/types'
 
 interface BodyEditorProps {
@@ -20,20 +21,10 @@ export function BodyEditor({
 }: BodyEditorProps) {
   const isBodySupported = ['POST', 'PUT', 'PATCH'].includes(method)
 
-  // Real-time JSON validation
+  // Real-time JSON validation with line/column extraction
   const validation = React.useMemo(() => {
     if (!isBodySupported || bodyType !== 'json') return { valid: true }
-    const trimmed = body.trim()
-    if (!trimmed) return { valid: true, empty: true }
-    try {
-      JSON.parse(trimmed)
-      return { valid: true, error: null }
-    } catch (err) {
-      return {
-        valid: false,
-        error: err instanceof Error ? err.message : 'Invalid JSON format',
-      }
-    }
+    return validateJsonBody(body)
   }, [body, bodyType, isBodySupported])
 
   const handlePrettify = () => {
@@ -205,7 +196,13 @@ export function BodyEditor({
               ) : (
                 <>
                   <AlertCircle className="size-3.5 shrink-0" />
-                  <span>JSON Syntax Error: {validation.error}</span>
+                  <span>
+                    JSON Syntax Error
+                    {validation.line && validation.column
+                      ? ` (line ${validation.line}, col ${validation.column})`
+                      : ''}
+                    : {validation.error}
+                  </span>
                 </>
               )}
             </div>

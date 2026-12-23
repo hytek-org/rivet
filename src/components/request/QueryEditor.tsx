@@ -2,6 +2,7 @@ import * as React from 'react'
 import { Plus, Trash2, Check, Copy } from 'lucide-react'
 import type { KeyValuePair } from '@/lib/http/types'
 import { Button } from '@/components/ui/Button'
+import { copyToClipboard } from '@/lib/utils'
 
 interface QueryEditorProps {
   params: KeyValuePair[]
@@ -48,11 +49,13 @@ export function QueryEditor({ params, onChange }: QueryEditorProps) {
     return `?${sp.toString()}`
   }, [params])
 
-  const copyQueryString = () => {
+  const copyQueryString = async () => {
     if (!queryString) return
-    navigator.clipboard.writeText(queryString)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+    const ok = await copyToClipboard(queryString)
+    if (ok) {
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 2000)
+    }
   }
 
   return (

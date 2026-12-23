@@ -1,4 +1,4 @@
-import * as React from 'react'
+import type * as React from 'react'
 import { cn } from '@/lib/utils'
 import type { HttpMethod } from '@/lib/http/types'
 
@@ -7,27 +7,28 @@ export interface MethodBadgeProps extends React.HTMLAttributes<HTMLSpanElement> 
   size?: 'sm' | 'default'
 }
 
+const METHOD_STYLES: Record<HttpMethod, string> = {
+  GET: 'text-[var(--method-get)] bg-[color-mix(in_srgb,var(--method-get)_10%,transparent)] border-[color-mix(in_srgb,var(--method-get)_22%,transparent)]',
+  POST: 'text-[var(--method-post)] bg-[color-mix(in_srgb,var(--method-post)_10%,transparent)] border-[color-mix(in_srgb,var(--method-post)_22%,transparent)]',
+  PUT: 'text-[var(--method-put)] bg-[color-mix(in_srgb,var(--method-put)_10%,transparent)] border-[color-mix(in_srgb,var(--method-put)_22%,transparent)]',
+  PATCH:
+    'text-[var(--method-patch)] bg-[color-mix(in_srgb,var(--method-patch)_10%,transparent)] border-[color-mix(in_srgb,var(--method-patch)_22%,transparent)]',
+  DELETE:
+    'text-[var(--method-delete)] bg-[color-mix(in_srgb,var(--method-delete)_10%,transparent)] border-[color-mix(in_srgb,var(--method-delete)_22%,transparent)]',
+}
+
 export function MethodBadge({
   method,
   size = 'default',
   className,
   ...props
 }: MethodBadgeProps) {
-  const methodStyles: Record<HttpMethod, string> = {
-    GET: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
-    POST: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20',
-    PUT: 'bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/20',
-    PATCH:
-      'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20',
-    DELETE: 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20',
-  }
-
   return (
     <span
       className={cn(
         'inline-flex items-center justify-center font-mono font-semibold border rounded',
         size === 'sm' ? 'px-1.5 py-0.5 text-[10px]' : 'px-2 py-0.5 text-xs',
-        methodStyles[method] || 'bg-muted text-foreground border-border',
+        METHOD_STYLES[method],
         className,
       )}
       {...props}
@@ -54,48 +55,40 @@ export function StatusBadge({
     return (
       <span
         className={cn(
-          'inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-mono font-semibold border bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20',
+          'inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-mono font-semibold border text-[var(--status-5xx)] bg-[color-mix(in_srgb,var(--status-5xx)_10%,transparent)] border-[color-mix(in_srgb,var(--status-5xx)_22%,transparent)]',
           className,
         )}
         {...props}
       >
-        <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
+        <span className="h-1.5 w-1.5 rounded-full bg-[var(--status-5xx)]" />
         {status ? `${status} Error` : 'Network Error'}
       </span>
     )
   }
 
-  let colorClasses = 'bg-muted text-muted-foreground border-border'
-  let dotColor = 'bg-muted-foreground'
-
-  if (status >= 200 && status < 300) {
-    colorClasses =
-      'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
-    dotColor = 'bg-emerald-500'
-  } else if (status >= 300 && status < 400) {
-    colorClasses =
-      'bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20'
-    dotColor = 'bg-sky-500'
-  } else if (status >= 400 && status < 500) {
-    colorClasses =
-      'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
-    dotColor = 'bg-amber-500'
-  } else if (status >= 500) {
-    colorClasses =
-      'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20'
-    dotColor = 'bg-red-500'
-  }
+  let statusColor = 'var(--text-muted)'
+  if (status >= 200 && status < 300) statusColor = 'var(--status-2xx)'
+  else if (status >= 300 && status < 400) statusColor = 'var(--status-3xx)'
+  else if (status >= 400 && status < 500) statusColor = 'var(--status-4xx)'
+  else if (status >= 500) statusColor = 'var(--status-5xx)'
 
   return (
     <span
       className={cn(
         'inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-mono font-semibold border',
-        colorClasses,
         className,
       )}
+      style={{
+        color: statusColor,
+        backgroundColor: `color-mix(in srgb, ${statusColor} 10%, transparent)`,
+        borderColor: `color-mix(in srgb, ${statusColor} 22%, transparent)`,
+      }}
       {...props}
     >
-      <span className={cn('h-1.5 w-1.5 rounded-full', dotColor)} />
+      <span
+        className="h-1.5 w-1.5 rounded-full"
+        style={{ backgroundColor: statusColor }}
+      />
       <span>
         {status} {statusText || ''}
       </span>

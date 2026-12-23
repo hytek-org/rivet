@@ -1,14 +1,36 @@
-import type { HttpError, HttpErrorKind } from './types'
+import type { HttpError, HttpErrorKind, HttpMethod } from './types.ts'
 
 export function classifyFetchError(
   error: unknown,
   durationMs: number,
   requestUrl?: string,
-  requestMethod?: string,
+  requestMethod?: HttpMethod,
+  options?: { timedOut?: boolean; timeoutMs?: number },
 ): HttpError {
   const timestamp = Date.now()
 
-  if (error instanceof DOMException && error.name === 'AbortError') {
+  if (options?.timedOut) {
+    const seconds = options.timeoutMs
+      ? Math.round(options.timeoutMs / 1000)
+      : undefined
+    return {
+      kind: 'timeout',
+      message: seconds
+        ? `Request timed out after ${seconds}s`
+        : 'Request timed out',
+      details:
+        'The remote server did not complete a response before the configured timeout expired.',
+      durationMs,
+      timestamp,
+      requestUrl,
+      requestMethod,
+    }
+  }
+
+  if (
+    (error instanceof DOMException && error.name === 'AbortError') ||
+    (error instanceof Error && error.name === 'AbortError')
+  ) {
     return {
       kind: 'abort',
       message: 'Request was cancelled',
@@ -17,15 +39,32 @@ export function classifyFetchError(
       durationMs,
       timestamp,
       requestUrl,
-      requestMethod: requestMethod as HttpError['requestMethod'],
+      requestMethod,
+    }
+  }
+
+  if (
+    (error instanceof DOMException && error.name === 'TimeoutError') ||
+    (error instanceof Error && error.name === 'TimeoutError')
+  ) {
+    return {
+      kind: 'timeout',
+      message: 'Request timed out',
+      details:
+        'The browser aborted the request because it exceeded the timeout limit.',
+      durationMs,
+      timestamp,
+      requestUrl,
+      requestMethod,
     }
   }
 
   if (error instanceof TypeError) {
     const rawMsg = error.message || ''
+    const lowerMsg = rawMsg.toLowerCase()
 
-    // Offline check
-    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    // Offline check (explicit false check because navigator.onLine may be undefined in non-browser runtimes)
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
       return {
         kind: 'network',
         message: 'No internet connection',
@@ -34,43 +73,43 @@ export function classifyFetchError(
         durationMs,
         timestamp,
         requestUrl,
-        requestMethod: requestMethod as HttpError['requestMethod'],
+        requestMethod,
       }
     }
 
-    // CORS or Network connectivity failure
+    // Browser Fetch rejections do not expose whether the underlying cause was CORS, DNS, TLS, or network.
     if (
-      rawMsg.toLowerCase().includes('failed to fetch') ||
-      rawMsg.toLowerCase().includes('networkerror') ||
-      rawMsg.toLowerCase().includes('load failed')
+      lowerMsg.includes('failed to fetch') ||
+      lowerMsg.includes('networkerror') ||
+      lowerMsg.includes('load failed')
     ) {
       const isMixedContent =
         typeof window !== 'undefined' &&
         window.location.protocol === 'https:' &&
-        requestUrl?.startsWith('http:')
+        Boolean(requestUrl?.toLowerCase().startsWith('http://'))
 
       if (isMixedContent) {
         return {
-          kind: 'network',
+          kind: 'mixed_content',
           message: 'Mixed content blocked',
           details:
-            'Browsers block unencrypted HTTP requests when loaded from an HTTPS origin. Please target an https:// endpoint or run Rivet over HTTP locally.',
+            'Browsers block unencrypted http:// requests when loaded from an https:// origin. Target an https:// endpoint or run Rivet over HTTP locally.',
           durationMs,
           timestamp,
           requestUrl,
-          requestMethod: requestMethod as HttpError['requestMethod'],
+          requestMethod,
         }
       }
 
       return {
-        kind: 'cors',
-        message: 'Network or CORS failure',
+        kind: 'network',
+        message: 'Network or CORS error',
         details:
-          'The request could not reach the server or was blocked by the browser CORS policy. Because this tool runs entirely in the browser, the remote server must include the `Access-Control-Allow-Origin` header for browser clients.',
+          'The browser could not complete this request. Because browser Fetch rejections do not reveal the exact cause, this may be due to a CORS policy block, DNS failure, TLS/certificate error, unreachable host, or connection reset.',
         durationMs,
         timestamp,
         requestUrl,
-        requestMethod: requestMethod as HttpError['requestMethod'],
+        requestMethod,
       }
     }
   }
@@ -84,10 +123,10 @@ export function classifyFetchError(
   return {
     kind,
     message,
-    details: 'An unexpected exception occurred during request dispatch.',
+    details: 'An unexpected error occurred during request dispatch.',
     durationMs,
     timestamp,
     requestUrl,
-    requestMethod: requestMethod as HttpError['requestMethod'],
+    requestMethod,
   }
 }

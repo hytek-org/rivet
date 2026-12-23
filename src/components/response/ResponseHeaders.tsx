@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { Copy, Check, Search } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { copyToClipboard } from '@/lib/utils'
 
 interface ResponseHeadersProps {
   headers: Record<string, string>
@@ -21,10 +22,12 @@ export function ResponseHeaders({ headers }: ResponseHeadersProps) {
     )
   }, [entries, filter])
 
-  const copyHeader = (key: string, value: string) => {
-    navigator.clipboard.writeText(`${key}: ${value}`)
-    setCopiedKey(key)
-    setTimeout(() => setCopiedKey(null), 1500)
+  const copyHeader = async (key: string, value: string) => {
+    const ok = await copyToClipboard(`${key}: ${value}`)
+    if (ok) {
+      setCopiedKey(key)
+      window.setTimeout(() => setCopiedKey(null), 1500)
+    }
   }
 
   if (entries.length === 0) {

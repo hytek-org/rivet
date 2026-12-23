@@ -403,7 +403,7 @@ function ExplorePage() {
                       )}
                     </div>
 
-                    <div className="mt-auto flex items-center justify-between gap-3 border-t border-[var(--border-color)] pt-4 mt-5">
+                    <div className="mt-auto flex items-center justify-between gap-3 border-t border-[var(--border-color)] pt-4">
                       <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
                         <CheckCircle2 className="size-3.5" />
                         {item.corsSupport} CORS
@@ -414,7 +414,8 @@ function ExplorePage() {
                         search={{
                           url: playgroundUrl,
                           method: item.method,
-                          tab: 'params',
+                          tab: item.sampleBody ? 'body' : 'params',
+                          example: item.id,
                         }}
                         className="inline-flex items-center gap-1.5 rounded-md text-xs font-semibold text-[var(--accent)] transition-colors hover:text-[var(--accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
                       >

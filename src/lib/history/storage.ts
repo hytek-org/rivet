@@ -1,11 +1,44 @@
-import type { HistoryItem } from './types'
-import type { HttpRequestConfig, HttpResponse, HttpError } from '../http/types'
+import type { HistoryItem } from './types.ts'
+import type { HttpRequestConfig, HttpResponse, HttpError } from '../http/types.ts'
 
 const STORAGE_KEY = 'rivet_request_history'
 const MAX_HISTORY_ITEMS = 50
+const VALID_METHODS = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE'])
+const VALID_BODY_TYPES = new Set(['none', 'json', 'text'])
+const SENSITIVE_HEADER_NAMES = new Set([
+  'authorization',
+  'proxy-authorization',
+  'cookie',
+  'cookie2',
+  'set-cookie',
+  'set-cookie2',
+  'x-api-key',
+  'api-key',
+  'x-auth-token',
+  'x-access-token',
+  'x-csrf-token',
+  'x-xsrf-token',
+])
+
+function isValidHistoryItem(value: unknown): value is HistoryItem {
+  if (!value || typeof value !== 'object') return false
+  const candidate = value as Record<string, unknown>
+  return (
+    typeof candidate.id === 'string' &&
+    typeof candidate.url === 'string' &&
+    candidate.url.length > 0 &&
+    typeof candidate.method === 'string' &&
+    VALID_METHODS.has(candidate.method) &&
+    typeof candidate.bodyType === 'string' &&
+    VALID_BODY_TYPES.has(candidate.bodyType) &&
+    typeof candidate.timestamp === 'number' &&
+    Array.isArray(candidate.params) &&
+    Array.isArray(candidate.headers)
+  )
+}
 
 /**
- * Loads request history from localStorage safely.
+ * Loads request history from localStorage safely with runtime validation.
  */
 export function getHistory(): HistoryItem[] {
   if (typeof window === 'undefined') {
@@ -16,18 +49,10 @@ export function getHistory(): HistoryItem[] {
     const raw = window.localStorage.getItem(STORAGE_KEY)
     if (!raw) return []
 
-    const parsed = JSON.parse(raw)
+    const parsed: unknown = JSON.parse(raw)
     if (!Array.isArray(parsed)) return []
 
-    // Filter and sanitize entries
-    return parsed.filter((item): item is HistoryItem =>
-      Boolean(
-        item &&
-        typeof item === 'object' &&
-        typeof item.id === 'string' &&
-        item.url,
-      ),
-    )
+    return parsed.filter(isValidHistoryItem)
   } catch (err) {
     console.warn('Failed to parse Rivet history from localStorage:', err)
     return []
@@ -35,15 +60,20 @@ export function getHistory(): HistoryItem[] {
 }
 
 /**
- * Sanitizes headers by stripping any Authorization or Cookie credentials.
+ * Finds a single history item by its id.
  */
-function sanitizeHeaders(headers: HttpRequestConfig['headers']) {
+export function getHistoryItemById(id: string): HistoryItem | undefined {
+  return getHistory().find((item) => item.id === id)
+}
+
+/**
+ * Sanitizes headers by stripping sensitive authentication and cookie headers.
+ */
+export function sanitizeHistoryHeaders(
+  headers: HttpRequestConfig['headers'],
+): HttpRequestConfig['headers'] {
   return headers
-    .filter((h) => {
-      const key = h.key.trim().toLowerCase()
-      // Strip sensitive headers
-      return key !== 'authorization' && key !== 'cookie' && key !== 'x-api-key'
-    })
+    .filter((h) => !SENSITIVE_HEADER_NAMES.has(h.key.trim().toLowerCase()))
     .map((h) => ({ ...h }))
 }
 
@@ -56,7 +86,7 @@ export function recordRequestHistory(
 ): HistoryItem {
   const current = getHistory()
 
-  const safeHeaders = sanitizeHeaders(config.headers)
+  const safeHeaders = sanitizeHistoryHeaders(config.headers)
 
   // Status is only recorded if a genuine response was returned
   const status = result?.response?.status

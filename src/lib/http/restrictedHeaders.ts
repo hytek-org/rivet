@@ -19,6 +19,8 @@ export const RESTRICTED_HEADERS = new Set([
   'keep-alive',
   'origin',
   'referer',
+  'set-cookie',
+  'set-cookie2',
   'te',
   'trailer',
   'transfer-encoding',

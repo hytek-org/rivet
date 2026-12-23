@@ -2,17 +2,28 @@
 
 ## Supported Versions
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
-
-| Version | Supported          |
-| ------- | ------------------ |
-
+| Version | Supported |
+| --- | --- |
+| 1.x | :white_check_mark: |
+| < 1.0 | :x: |
 
 ## Reporting a Vulnerability
 
-Use this section to tell people how to report a vulnerability.
+If you discover a security vulnerability in Rivet, please **do not** open a public GitHub issue.
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+Instead, report it privately via [GitHub Security Advisories](https://github.com/hytek-org/rivet/security/advisories/new) with:
+
+- A clear description of the vulnerability and its potential impact.
+- Steps to reproduce or a minimal proof of concept.
+- Affected browser, OS, or version details (if relevant).
+
+## What to Expect
+
+- We aim to acknowledge reports within **3 business days**.
+- Validated vulnerabilities will be prioritized for a fix in the next `1.x` release and coordinated before public disclosure.
+
+## Security Architecture Notes
+
+- Rivet runs entirely in the browser and has no backend proxy.
+- Authentication credentials (Bearer tokens, Basic Auth) are sent directly to your target endpoint and are never stored in `localStorage`.
+- Sensitive headers (`Authorization`, `Proxy-Authorization`, `Cookie`, `Set-Cookie`, `X-API-Key`, `X-Auth-Token`, `X-Access-Token`, `X-CSRF-Token`, etc.) are stripped from saved request history.

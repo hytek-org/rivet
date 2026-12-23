@@ -1,16 +1,18 @@
 import type { HttpResponse } from '@/lib/http/types'
 import { MethodBadge, StatusBadge } from '@/components/ui/Badge'
+import { formatBytes } from '@/lib/utils'
 
 interface ResponseMetadataProps {
   response: HttpResponse
 }
 
 export function ResponseMetadata({ response }: ResponseMetadataProps) {
-  const formatSize = (bytes: number) => {
-    if (bytes < 1024) return `${bytes} B`
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(2)} KB`
-    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
-  }
+  const sizeLabel =
+    response.sizeSource === 'empty'
+      ? '0 B (empty body)'
+      : response.sizeSource === 'binary'
+        ? `${formatBytes(response.sizeBytes, 2)} (binary buffer length)`
+        : `${formatBytes(response.sizeBytes, 2)} (${response.sizeBytes.toLocaleString()} bytes decoded UTF-8)`
 
   const items = [
     { label: 'Target URL', value: response.requestUrl, mono: true },
@@ -34,7 +36,7 @@ export function ResponseMetadata({ response }: ResponseMetadataProps) {
     },
     {
       label: 'Payload Size',
-      value: `${formatSize(response.sizeBytes)} (${response.sizeBytes.toLocaleString()} bytes)`,
+      value: sizeLabel,
       mono: true,
     },
     {
@@ -84,9 +86,11 @@ export function ResponseMetadata({ response }: ResponseMetadataProps) {
           Browser Network Runtime Note
         </div>
         <p>
-          Rivet runs client-side in the browser. Network requests are performed
-          using the browser&apos;s Fetch standard and are bound by browser CORS
-          (Cross-Origin Resource Sharing) policies and security sandboxes.
+          Rivet runs client-side in the browser using the native Fetch API.
+          Requests are subject to browser CORS policies. Only CORS-exposed
+          response headers are observable by JavaScript, and payload size
+          reflects the decoded response body rather than compressed wire
+          transfer bytes.
         </p>
       </div>
     </div>

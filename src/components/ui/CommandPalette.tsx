@@ -17,6 +17,37 @@ interface CommandPaletteProps {
   onClose: () => void
 }
 
+const STATIC_PAGES = [
+  {
+    id: 'page-playground',
+    title: 'Open Playground',
+    category: 'Navigation',
+    icon: Terminal,
+    to: '/playground' as const,
+  },
+  {
+    id: 'page-explore',
+    title: 'Explore Endpoints Catalogue',
+    category: 'Navigation',
+    icon: Compass,
+    to: '/explore' as const,
+  },
+  {
+    id: 'page-history',
+    title: 'Request History',
+    category: 'Navigation',
+    icon: History,
+    to: '/history' as const,
+  },
+  {
+    id: 'page-docs',
+    title: 'Documentation',
+    category: 'Navigation',
+    icon: BookOpen,
+    to: '/docs' as const,
+  },
+] as const
+
 export function CommandPalette({ open, onClose }: CommandPaletteProps) {
   const navigate = useNavigate()
   const [query, setQuery] = React.useState('')
@@ -27,53 +58,10 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
     if (open) {
       setQuery('')
       setSelectedIndex(0)
-      setTimeout(() => inputRef.current?.focus(), 50)
+      const frame = window.requestAnimationFrame(() => inputRef.current?.focus())
+      return () => window.cancelAnimationFrame(frame)
     }
   }, [open])
-
-  // System pages
-  const staticItems = [
-    {
-      id: 'page-playground',
-      title: 'Open Playground',
-      category: 'Navigation',
-      icon: Terminal,
-      action: () =>
-        navigate({
-          to: '/playground',
-          search: {
-            url: 'https://jsonplaceholder.typicode.com/posts/1',
-            method: 'GET',
-            tab: 'params',
-          },
-        }),
-    },
-    {
-      id: 'page-explore',
-      title: 'Explore Endpoints Catalogue',
-      category: 'Navigation',
-      icon: Compass,
-      action: () =>
-        navigate({
-          to: '/explore',
-          search: { q: '', category: 'all', page: 1 },
-        }),
-    },
-    {
-      id: 'page-history',
-      title: 'Request History',
-      category: 'Navigation',
-      icon: History,
-      action: () => navigate({ to: '/history' }),
-    },
-    {
-      id: 'page-docs',
-      title: 'Documentation',
-      category: 'Navigation',
-      icon: BookOpen,
-      action: () => navigate({ to: '/docs' }),
-    },
-  ]
 
   // Filter curated endpoints
   const filteredEndpoints = React.useMemo(() => {
@@ -89,39 +77,55 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
 
   const filteredStatic = React.useMemo(() => {
     const q = query.trim().toLowerCase()
-    if (!q) return staticItems
-    return staticItems.filter((item) => item.title.toLowerCase().includes(q))
+    if (!q) return STATIC_PAGES
+    return STATIC_PAGES.filter((item) => item.title.toLowerCase().includes(q))
   }, [query])
 
   const totalResultsCount = filteredStatic.length + filteredEndpoints.length
 
-  const handleSelect = (idx: number) => {
-    if (idx < filteredStatic.length) {
-      filteredStatic[idx].action()
-    } else {
-      const ep = filteredEndpoints[idx - filteredStatic.length]
-      navigate({
-        to: '/playground',
-        search: {
-          url: ep.url,
-          method: ep.method,
-          tab: 'params',
-          q: ep.sampleParams
-            ? new URLSearchParams(
-                ep.sampleParams.map((p) => [p.key, p.value]),
-              ).toString()
-            : undefined,
-        },
-      })
-    }
-    onClose()
-  }
+  const handleSelect = React.useCallback(
+    (idx: number) => {
+      if (idx < filteredStatic.length) {
+        const item = filteredStatic[idx]
+        if (item.to === '/playground') {
+          navigate({
+            to: '/playground',
+            search: {
+              url: 'https://jsonplaceholder.typicode.com/posts/1',
+              method: 'GET',
+              tab: 'params',
+            },
+          })
+        } else if (item.to === '/explore') {
+          navigate({
+            to: '/explore',
+            search: { q: '', category: 'all', page: 1 },
+          })
+        } else {
+          navigate({ to: item.to })
+        }
+      } else {
+        const ep = filteredEndpoints[idx - filteredStatic.length]
+        navigate({
+          to: '/playground',
+          search: {
+            url: ep.url,
+            method: ep.method,
+            tab: ep.sampleBody ? 'body' : 'params',
+            example: ep.id,
+          },
+        })
+      }
+      onClose()
+    },
+    [filteredStatic, filteredEndpoints, navigate, onClose],
+  )
 
   // Keyboard navigation
   React.useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (!open) return
+    if (!open) return
 
+    const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault()
         onClose()
@@ -147,13 +151,20 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [open, totalResultsCount, selectedIndex])
+  }, [open, totalResultsCount, selectedIndex, handleSelect, onClose])
 
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 p-4 bg-black/50 backdrop-blur-xs">
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center pt-20 p-4 bg-black/50 backdrop-blur-xs"
+      onClick={onClose}
+      role="presentation"
+    >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Command palette"
         className="w-full max-w-xl bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-lg shadow-xl overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >

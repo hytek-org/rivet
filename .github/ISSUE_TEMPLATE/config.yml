@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: README & Documentation
+    url: https://github.com/hytek-org/rivet#readme
+    about: Setup instructions, scripts, and browser limitations.
+  - name: Security Policy
+    url: https://github.com/hytek-org/rivet/blob/main/SECURITY.md
+    about: How to report security vulnerabilities responsibly.

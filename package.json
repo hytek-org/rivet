@@ -11,6 +11,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint",
+    "test": "node --test tests/rivet.test.ts",
     "format": "prettier --write . && eslint --fix",
     "check": "prettier --check ."
   },

@@ -55,10 +55,10 @@ export function AppHeader({ onOpenCommandPalette }: AppHeaderProps) {
   }, [mobileMenuOpen])
 
   const navClass = (active: boolean) =>
-    `group relative inline-flex h-9 items-center gap-2 rounded-md px-3 text-[12px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+    `group relative inline-flex h-[60px] items-center gap-1.5 px-3 text-[12px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-inset ${
       active
-        ? 'bg-[var(--bg-surface-raised)] text-[var(--text-primary)]'
-        : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-raised)]/70 hover:text-[var(--text-primary)]'
+        ? 'text-[var(--text-primary)]'
+        : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
     }`
 
   return (
@@ -100,7 +100,7 @@ export function AppHeader({ onOpenCommandPalette }: AppHeaderProps) {
                   />
                   <span>{item.label}</span>
                   {active && (
-                    <span className="absolute inset-x-3 -bottom-[11px] h-[2px] rounded-full bg-[var(--accent)]" />
+                    <span className="absolute inset-x-3 bottom-0 h-[1.5px] bg-[var(--accent)]" />
                   )}
                 </Link>
               )

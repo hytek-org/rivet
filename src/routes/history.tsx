@@ -117,7 +117,8 @@ function HistoryPage() {
       search: {
         url: item.url,
         method: item.method,
-        tab: 'params',
+        tab: item.body ? 'body' : 'params',
+        history: item.id,
       },
     })
   }
@@ -344,8 +345,16 @@ function HistoryPage() {
                                   statusText={item.statusText}
                                 />
                               ) : item.error ? (
-                                <span className="inline-flex items-center rounded-md bg-red-500/10 px-2 py-1 text-[10px] font-semibold text-red-700 dark:text-red-400">
-                                  Failed
+                                <span
+                                  className={`inline-flex items-center rounded-md px-2 py-1 text-[10px] font-semibold ${
+                                    item.error.toLowerCase().includes('cancelled')
+                                      ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400'
+                                      : 'bg-red-500/10 text-red-700 dark:text-red-400'
+                                  }`}
+                                >
+                                  {item.error.toLowerCase().includes('cancelled')
+                                    ? 'Cancelled'
+                                    : 'Failed'}
                                 </span>
                               ) : (
                                 <span className="text-[10px] font-semibold text-[var(--text-muted)]">

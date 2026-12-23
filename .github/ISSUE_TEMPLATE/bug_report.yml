@@ -1,0 +1,40 @@
+name: Bug report
+description: Report a reproducible bug in Rivet.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Briefly describe the bug and what you expected to happen.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: List the steps needed to reproduce the behavior.
+      placeholder: |
+        1. Go to /playground
+        2. Set method to ...
+        3. Enter URL ...
+        4. Click Send
+    validations:
+      required: true
+
+  - type: input
+    id: browser
+    attributes:
+      label: Browser & OS
+      placeholder: e.g. Chrome 131 on Windows 11, Safari 18 on macOS
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console errors or screenshots
+      description: Paste any relevant console output or attach screenshots (remove any tokens or secrets first).
+    validations:
+      required: false

@@ -1,32 +1,37 @@
 # Rivet
 
-**A minimal, dependable browser-based HTTP workspace for developers.**
+A minimal, dependable, browser-based HTTP workspace for developers.
 
-Rivet is a focused, client-side developer tool for building HTTP requests, inspecting responses, and testing public REST APIs directly in your browser.
+Build HTTP requests, inspect responses, debug APIs, and explore public REST APIs directly from your browser—with no backend proxy, no mock responses, and no account required.
 
-Built with React 19, TypeScript, TanStack Router, and Tailwind CSS.
+Built with React 19, TypeScript, TanStack Router, Vite, and Tailwind CSS v4.
+
+- **Repository:** [github.com/hytek-org/rivet](https://github.com/hytek-org/rivet)
 
 ---
 
-## Overview
+## Features
 
-Rivet provides an engineering-focused environment for working with HTTP APIs without unnecessary complexity, mock responses, or cloud-sync overhead.
-
-### Key Capabilities
-
-- **Real HTTP Request Engine:** Executes authentic browser-side network requests using `window.fetch`. Rivet does not simulate success or substitute mock response objects.
-- **Full HTTP Method Support:** Full support for `GET`, `POST`, `PUT`, `PATCH`, and `DELETE`.
-- **Query Parameter Management:** Add, edit, remove, and toggle parameters with automated `URLSearchParams` encoding and URL synchronization.
-- **Request Headers & Restricted Header Warnings:** Custom request header editor with real-time detection and explanatory warnings for browser-restricted headers (`Host`, `Cookie`, `Origin`, `Sec-*`, etc.).
-- **JSON Request Body Editor:** Syntax validation in real-time with line/error feedback, JSON formatting (prettify), sample payload generation, and sensible restrictions for bodyless methods.
-- **Authentication:** First-class support for Bearer Token and Basic Authentication. Sensitive credentials are transmitted directly to the remote server and never persisted to local storage.
-- **In-Flight Cancellation:** Abort active network requests immediately using native `AbortController`.
-- **Comprehensive Response Inspector:** Inspect HTTP status codes, status descriptions, high-precision latency (`performance.now()`), payload byte sizing, response headers, and formatted JSON bodies with copy actions and raw view toggles.
-- **Accurate Error Categorization:** Distinct, understandable feedback for DNS/network failures, CORS restrictions, mixed content (HTTPS vs HTTP), timeouts, and cancelled requests.
-- **Public API Catalogue:** Searchable index of verified, CORS-enabled public APIs (JSONPlaceholder, Open-Meteo, GitHub, DummyJSON, PokeAPI, REST Countries) with one-click loading into the workspace.
-- **Privacy-First Local History:** Automatically logs past requests into bounded browser storage (`localStorage`) with all sensitive credentials and authentication tokens sanitized and stripped.
-- **Consistent Design System:** Restrained, high-contrast theme supporting both Light (Canvas `#F5F5F3`) and Dark (Graphite `#17191D`) palettes with persistence and system preference detection.
-- **Keyboard Navigation & Command Palette:** Global shortcut (`⌘K` / `Ctrl+K`) to jump to endpoints, workspace views, or documentation.
+- **Real Browser HTTP Engine:** Executes genuine requests via the native Fetch API (`window.fetch`) and `AbortController`. Never fabricates or mocks responses.
+- **HTTP Methods:** Supports `GET`, `POST`, `PUT`, `PATCH`, and `DELETE` with method-appropriate body handling.
+- **Query Parameters:** Add, edit, remove, and toggle parameters with `URLSearchParams` encoding. Preserves duplicate keys and existing URL parameters.
+- **Headers & Restricted Header Detection:** Manage custom request headers with autocomplete and inline warnings for browser-forbidden headers (`Host`, `Cookie`, `Set-Cookie`, `Origin`, `Referer`, `Content-Length`, `Sec-*`, `Proxy-*`, etc.).
+- **JSON & Raw Body Editor:** Real-time JSON syntax validation with line/column error reporting, one-click formatting, sample payloads, and automatic `Content-Type: application/json; charset=utf-8` when not overridden.
+- **Authentication:** Supports **Bearer Token** and **Basic Auth** (with UTF-8-safe Base64 encoding). Warns if an active Auth configuration overrides a manual `Authorization` header. Credentials are never persisted.
+- **Cancellation & Timeouts:** Selectable request timeouts (`10s`, `30s`, `60s`, `120s`) with in-flight cancellation via `AbortController`. Cancelled requests are clearly distinguished from timeouts and network errors.
+- **Response Inspection:**
+  - Status badge, latency (`performance.now()`), and payload size (transparent about decoded UTF-8 bytes vs. wire transfer size).
+  - Pretty-printed JSON and raw text views, with a render safeguard for very large payloads.
+  - Proper handling for `204/205/304` empty responses, binary content types, and invalid JSON declared as `application/json`.
+  - Filterable response headers and copy actions with safe clipboard error handling.
+- **Honest Error Classification:** Distinguishes invalid URLs, invalid headers, aborts, timeouts, offline state, mixed content (`https://` → `http://`), and opaque browser Fetch rejections (explaining that browsers do not expose whether the underlying cause was CORS, DNS, or TLS).
+- **Public API Explorer:** Searchable, category-filtered catalogue of CORS-enabled public APIs that open directly in the Playground with sample params and bodies.
+- **Privacy-First Local History:** Bounded `localStorage` history (max 50 entries) with sensitive headers stripped (`Authorization`, `Proxy-Authorization`, `Cookie`, `Set-Cookie`, `X-API-Key`, `X-Auth-Token`, `X-Access-Token`, `X-CSRF-Token`, etc.) and runtime validation on load.
+- **Keyboard-First Workflow:**
+  - `⌘K` / `Ctrl+K` — Open command palette
+  - `⌘↵` / `Ctrl+↵` — Send request in Playground
+  - `Esc` — Close dialogs and drawers
+- **Light & Dark Themes:** Canvas light (`#F5F5F3`) and Graphite dark (`#17191D`) themes with a pre-hydration bootstrap script to avoid theme flash.
 
 ---
 
@@ -34,113 +39,103 @@ Rivet provides an engineering-focused environment for working with HTTP APIs wit
 
 ### Prerequisites
 
-- Node.js (version 18 or newer recommended)
+- Node.js 24+ (for native TypeScript test execution via `node --test`)
 - npm or pnpm
 
 ### Installation
 
-1. Clone the repository:
+```bash
+git clone https://github.com/hytek-org/rivet.git
+cd rivet
+npm install
+```
 
-   ```bash
-   git clone <repository-url>
-   cd rivet
-   ```
+### Scripts
 
-2. Install dependencies:
-
-   ```bash
-   npm install
-   ```
-
-3. Start the development server:
-
-   ```bash
-   npm run dev
-   ```
-
-4. Build for production:
-
-   ```bash
-   npm run build
-   ```
-
-5. Run linting checks:
-
-   ```bash
-   npm run lint
-   ```
-
-6. Generate TanStack Router route tree:
-   ```bash
-   npm run generate-routes
-   ```
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start Vite dev server on `http://localhost:3000` |
+| `npm run build` | Build production bundle into `dist/` |
+| `npm run preview` | Preview the production build locally |
+| `npm test` | Run unit & integration tests (`node --test tests/rivet.test.ts`) |
+| `npm run lint` | Run ESLint across the repository |
+| `npm run check` | Check formatting with Prettier |
+| `npm run format` | Format files with Prettier and fix lint issues |
+| `npm run generate-routes` | Regenerate TanStack Router `routeTree.gen.ts` |
 
 ---
 
-## Project Architecture
+## Project Structure
 
 ```text
-src/
-├── components/
-│   ├── layout/
-│   │   ├── AppHeader.tsx        # Navigation, theme toggle, search trigger
-│   │   └── AppLayout.tsx        # Shell layout, global shortcuts, command palette
-│   ├── request/
-│   │   ├── RequestBuilder.tsx   # Method selector, URL bar, send/cancel controls
-│   │   ├── QueryEditor.tsx      # Query parameters grid and live string compiler
-│   │   ├── HeadersEditor.tsx    # Header table with restricted header warnings
-│   │   ├── BodyEditor.tsx       # JSON editor with syntax validation and formatting
-│   │   └── AuthEditor.tsx       # Bearer and Basic authentication handlers
-│   ├── response/
-│   │   ├── ResponseViewer.tsx   # Status, latency, size, and body tabs
-│   │   ├── ResponseHeaders.tsx  # Filterable response headers table
-│   │   └── ResponseMetadata.tsx # Execution details and runtime context
-│   ├── history/
-│   │   └── HistoryPanel.tsx     # Slide-over history drawer in playground
-│   └── ui/
-│       ├── Button.tsx           # Accessible button component
-│       ├── Badge.tsx            # HTTP method and status code badges
-│       └── CommandPalette.tsx   # Keyboard-accessible quick switcher (Cmd+K)
-│
-├── lib/
-│   ├── http/
-│   │   ├── types.ts             # Strong TypeScript definitions for requests/responses
-│   │   ├── restrictedHeaders.ts # Browser Fetch restricted header specifications
-│   │   ├── errors.ts            # Error classification (CORS, network, abort, timeout)
-│   │   └── client.ts            # Core HTTP execution engine
-│   ├── history/
-│   │   ├── types.ts             # History entry schema
-│   │   └── storage.ts           # Local storage persistence with privacy scrubbing
-│   ├── catalogue/
-│   │   └── endpoints.ts         # Curated list of verified open REST APIs
-│   ├── theme/
-│   │   └── useTheme.ts          # Light/dark theme hook and DOM synchronizer
-│   └── utils.ts                 # Classname utility helpers
-│
-├── routes/
-│   ├── __root.tsx               # Root route with AppLayout wrapper
-│   ├── index.tsx                # Rivet homepage and feature overview
-│   ├── playground.tsx           # Primary interactive API workspace
-│   ├── explore.tsx              # Public API explorer with debounced search
-│   ├── history.tsx              # Dedicated request history management
-│   └── docs.tsx                 # In-depth technical documentation
-│
-├── styles.css                   # Design tokens, CSS variables, typography
-└── routeTree.gen.ts             # Automatically generated TanStack route tree
+rivet/
+├── src/
+│   ├── components/
+│   │   ├── history/
+│   │   │   └── HistoryPanel.tsx      # Slide-over history drawer in Playground
+│   │   ├── layout/
+│   │   │   ├── AppHeader.tsx         # Navigation, search trigger, theme toggle
+│   │   │   ├── AppLayout.tsx         # App shell, footer, global ⌘K shortcut
+│   │   │   └── brand/RivetLogo.tsx   # Theme-aware geometric brand mark
+│   │   ├── request/
+│   │   │   ├── RequestBuilder.tsx    # Method, URL, timeout, send/cancel, tabs
+│   │   │   ├── QueryEditor.tsx       # Query param table and live preview
+│   │   │   ├── HeadersEditor.tsx     # Header table with restricted warnings
+│   │   │   ├── BodyEditor.tsx        # JSON/text body editor and validation
+│   │   │   └── AuthEditor.tsx        # Bearer and Basic auth controls
+│   │   ├── response/
+│   │   │   ├── ResponseViewer.tsx    # Status, latency, size, body/headers/metadata
+│   │   │   ├── ResponseHeaders.tsx   # Searchable response header table
+│   │   │   └── ResponseMetadata.tsx  # Execution details and runtime notes
+│   │   └── ui/
+│   │       ├── Badge.tsx             # Token-based method and status badges
+│   │       ├── Button.tsx            # Accessible button variants
+│   │       └── CommandPalette.tsx    # Keyboard-accessible quick search (⌘K)
+│   ├── lib/
+│   │   ├── catalogue/endpoints.ts    # Curated public CORS-enabled APIs
+│   │   ├── history/
+│   │   │   ├── storage.ts            # Sanitized localStorage persistence
+│   │   │   └── types.ts              # History entry types
+│   │   ├── http/
+│   │   │   ├── client.ts             # Core Fetch engine, URL/auth/JSON helpers
+│   │   │   ├── errors.ts             # Honest Fetch error classification
+│   │   │   ├── restrictedHeaders.ts  # WHATWG Fetch forbidden headers
+│   │   │   └── types.ts              # Request, response, and error types
+│   │   ├── theme/useTheme.ts         # Light/dark theme hook
+│   │   └── utils.ts                  # cn, formatBytes, copyToClipboard
+│   ├── routes/
+│   │   ├── __root.tsx                # Root layout route
+│   │   ├── index.tsx                 # Homepage
+│   │   ├── playground.tsx            # Interactive HTTP workspace
+│   │   ├── explore.tsx               # Public API directory
+│   │   ├── history.tsx               # Request history manager
+│   │   └── docs.tsx                  # Technical documentation
+│   └── styles.css                    # Tailwind CSS v4 tokens and base styles
+└── tests/
+    └── rivet.test.ts                 # Unit & integration tests (node:test)
 ```
 
 ---
 
-## Browser Security & CORS Notes
+## Browser Limitations
 
-Because Rivet executes requests directly in the client browser:
+Because Rivet runs entirely in your browser:
 
-1. **Cross-Origin Resource Sharing (CORS):** The remote server must return appropriate CORS headers (e.g. `Access-Control-Allow-Origin: *`) to allow the browser to expose the response payload to JavaScript.
-2. **Restricted Headers:** Certain headers (`Host`, `Cookie`, `Origin`, `User-Agent`, `Referer`, `Sec-*`) are governed by the browser and cannot be set programmatically.
-3. **Mixed Content:** Browsers block unencrypted `http://` requests when Rivet is served over `https://`.
+1. **CORS:** Remote APIs must send appropriate `Access-Control-Allow-Origin` headers for browser JavaScript to read responses.
+2. **Forbidden Headers:** Headers managed by the user agent (`Host`, `Cookie`, `Set-Cookie`, `Origin`, `Referer`, `Content-Length`, `Sec-*`, `Proxy-*`, etc.) cannot be set via `fetch`.
+3. **Mixed Content:** When served over `https://`, browsers block unencrypted `http://` requests.
+4. **Opaque Network Errors:** Browsers do not expose whether a rejected `fetch()` failed due to CORS, DNS, TLS, or network loss.
+
+---
+
+## Contributing
+
+Issues and pull requests are welcome at [github.com/hytek-org/rivet](https://github.com/hytek-org/rivet).
+
+If Rivet is useful to you, consider giving it a **star on GitHub**!
 
 ---
 
 ## License
 
---------
+See [LICENSE](./LICENSE).

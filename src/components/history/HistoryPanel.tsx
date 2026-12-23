@@ -28,6 +28,18 @@ export function HistoryPanel({ open, onClose, onSelect }: HistoryPanelProps) {
     }
   }, [open, refreshHistory])
 
+  React.useEffect(() => {
+    if (!open) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        onClose()
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [open, onClose])
+
   const handleClearAll = () => {
     if (
       window.confirm(
@@ -48,9 +60,16 @@ export function HistoryPanel({ open, onClose, onSelect }: HistoryPanelProps) {
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-xs">
+    <div
+      className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-xs"
+      onClick={onClose}
+      role="presentation"
+    >
       <div
-        className="w-full max-w-md h-full bg-[var(--bg-surface)] border-l border-[var(--border-color)] shadow-2xl flex flex-col animate-in slide-in-from-right duration-200"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Request history"
+        className="w-full max-w-md h-full bg-[var(--bg-surface)] border-l border-[var(--border-color)] shadow-2xl flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -101,57 +120,78 @@ export function HistoryPanel({ open, onClose, onSelect }: HistoryPanelProps) {
               </p>
             </div>
           ) : (
-            historyItems.map((item) => (
-              <div
-                key={item.id}
-                onClick={() => {
-                  onSelect(item)
-                  onClose()
-                }}
-                className="p-3 rounded-md border border-[var(--border-color)] bg-[var(--bg-surface-raised)] hover:border-[var(--accent)] cursor-pointer transition-all space-y-2 group"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 overflow-hidden">
-                    <MethodBadge method={item.method} size="sm" />
-                    <span className="text-xs font-mono text-[var(--text-primary)] truncate font-medium">
-                      {item.url}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={(e) => handleDelete(item.id, e)}
-                    className="opacity-0 group-hover:opacity-100 text-[var(--text-muted)] hover:text-red-500 p-1 transition-opacity"
-                    title="Delete entry"
-                  >
-                    <Trash2 className="size-3.5" />
-                  </button>
-                </div>
+            historyItems.map((item) => {
+              const isCancelled =
+                item.error?.toLowerCase().includes('cancelled') ?? false
 
-                <div className="flex items-center justify-between text-[11px] font-mono text-[var(--text-muted)] pt-1 border-t border-[var(--border-color)]">
-                  <div className="flex items-center gap-2">
-                    {item.status ? (
-                      <StatusBadge
-                        status={item.status}
-                        statusText={item.statusText}
-                      />
-                    ) : item.error ? (
-                      <span className="text-red-500 text-[10px] font-semibold">
-                        Failed
+              return (
+                <div
+                  key={item.id}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => {
+                    onSelect(item)
+                    onClose()
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      onSelect(item)
+                      onClose()
+                    }
+                  }}
+                  className="p-3 rounded-md border border-[var(--border-color)] bg-[var(--bg-surface-raised)] hover:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] cursor-pointer transition-colors space-y-2 group"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 overflow-hidden">
+                      <MethodBadge method={item.method} size="sm" />
+                      <span className="text-xs font-mono text-[var(--text-primary)] truncate font-medium">
+                        {item.url}
                       </span>
-                    ) : (
-                      <span>Unavailable</span>
-                    )}
-                    {item.durationMs !== undefined && (
-                      <span>{item.durationMs}ms</span>
-                    )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={(e) => handleDelete(item.id, e)}
+                      className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 text-[var(--text-muted)] hover:text-red-500 p-1 transition-opacity"
+                      aria-label={`Delete ${item.method} ${item.url}`}
+                      title="Delete entry"
+                    >
+                      <Trash2 className="size-3.5" />
+                    </button>
                   </div>
-                  <div className="flex items-center gap-1">
-                    <span>{new Date(item.timestamp).toLocaleTimeString()}</span>
-                    <ArrowUpRight className="size-3 text-[var(--accent)] opacity-0 group-hover:opacity-100 transition-opacity" />
+
+                  <div className="flex items-center justify-between text-[11px] font-mono text-[var(--text-muted)] pt-1 border-t border-[var(--border-color)]">
+                    <div className="flex items-center gap-2">
+                      {item.status ? (
+                        <StatusBadge
+                          status={item.status}
+                          statusText={item.statusText}
+                        />
+                      ) : item.error ? (
+                        <span
+                          className={`text-[10px] font-semibold ${
+                            isCancelled
+                              ? 'text-[var(--warning)]'
+                              : 'text-[var(--danger)]'
+                          }`}
+                        >
+                          {isCancelled ? 'Cancelled' : 'Failed'}
+                        </span>
+                      ) : (
+                        <span>Unavailable</span>
+                      )}
+                      {item.durationMs !== undefined && (
+                        <span>{item.durationMs}ms</span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <span>{new Date(item.timestamp).toLocaleTimeString()}</span>
+                      <ArrowUpRight className="size-3 text-[var(--accent)] opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))
+              )
+            })
           )}
         </div>
 
