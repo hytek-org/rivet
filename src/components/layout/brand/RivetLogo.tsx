@@ -1,23 +1,17 @@
-
-
-
 interface LogoProps {
-  size?: number;
-  className?: string;
+  size?: number
+  className?: string
 }
 
-const INK = "var(--text-primary, #17191D)";
-const SURFACE = "var(--bg-surface, #F5F5F3)";
-const BLUE = "var(--accent, #4776A8)";
+const INK = 'var(--text-primary, #17191D)'
+const CUTOUT = 'var(--bg-surface, #FFFFFF)'
+const BLUE = 'var(--accent, #4776A8)'
 
 /**
  * RIVET — Original geometric brand symbol.
  * Transparent background, theme-aware foreground.
  */
-export function RivetMark({
-  size = 32,
-  className = "",
-}: LogoProps) {
+export function RivetMark({ size = 28, className = '' }: LogoProps) {
   return (
     <svg
       width={size}
@@ -29,7 +23,6 @@ export function RivetMark({
       aria-hidden="true"
       focusable="false"
     >
-      {/* Main geometric R */}
       <path
         d="
           M4 5
@@ -53,8 +46,6 @@ export function RivetMark({
         "
         fill={INK}
       />
-
-      {/* Blue structural connection */}
       <path
         d="
           M3 42
@@ -67,24 +58,17 @@ export function RivetMark({
         "
         fill={BLUE}
       />
-
-      {/* Connection point */}
       <circle cx="18.1" cy="25.8" r="4.6" fill={BLUE} />
-
-      {/* Precision negative-space cutout */}
-      <circle cx="18.1" cy="25.8" r="2.2" fill={SURFACE} />
+      <circle cx="18.1" cy="25.8" r="2.2" fill={CUTOUT} />
     </svg>
-  );
+  )
 }
 
 /**
  * RIVET application icon.
  * Brand colors remain consistent regardless of interface theme.
  */
-export function RivetAppIcon({
-  size = 48,
-  className = "",
-}: LogoProps) {
+export function RivetAppIcon({ size = 48, className = '' }: LogoProps) {
   return (
     <svg
       width={size}
@@ -96,18 +80,8 @@ export function RivetAppIcon({
       role="img"
       aria-label="RIVET application icon"
     >
-      {/* Graphite app background */}
-      <rect
-        x="1.5"
-        y="1.5"
-        width="45"
-        height="45"
-        rx="11"
-        fill="#17191D"
-      />
-
+      <rect x="1.5" y="1.5" width="45" height="45" rx="11" fill="#16191E" />
       <g transform="translate(5.1 5.1) scale(0.7875)">
-        {/* Main R */}
         <path
           d="
             M4 5
@@ -131,8 +105,6 @@ export function RivetAppIcon({
           "
           fill="#F5F5F3"
         />
-
-        {/* Blue connection */}
         <path
           d="
             M3 42
@@ -145,39 +117,36 @@ export function RivetAppIcon({
           "
           fill="#4776A8"
         />
-
         <circle cx="18.1" cy="25.8" r="4.6" fill="#4776A8" />
-        <circle cx="18.1" cy="25.8" r="2.2" fill="#17191D" />
+        <circle cx="18.1" cy="25.8" r="2.2" fill="#16191E" />
       </g>
     </svg>
-  );
+  )
 }
 
-/**
- * Complete RIVET wordmark.
- */
 interface RivetWordmarkProps extends LogoProps {
-  showLabel?: boolean;
+  showLabel?: boolean
 }
 
 export function RivetLogo({
-  size = 30,
-  className = "",
+  size = 24,
+  className = '',
   showLabel = false,
 }: RivetWordmarkProps) {
   return (
     <div className={`inline-flex items-center gap-2.5 ${className}`}>
       <RivetMark size={size} />
-
-      <span className="text-[15px] font-bold tracking-[0.16em] text-[var(--text-primary)]">
+      <span className="text-[13.5px] font-semibold tracking-[0.18em] text-[var(--text-primary)]">
         RIVET
       </span>
-
       {showLabel && (
-        <span className="hidden sm:inline-flex items-center rounded border border-[var(--border-color)] bg-[var(--bg-surface-raised)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
-          HTTP WORKSPACE
+        <span className="hidden items-center gap-2 sm:inline-flex">
+          <span className="text-[var(--border-strong)]">/</span>
+          <span className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+            http
+          </span>
         </span>
       )}
     </div>
-  );
+  )
 }

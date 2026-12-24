@@ -24,6 +24,9 @@ jobs:
       - name: Typecheck
         run: npx tsc --noEmit
 
+      - name: Validate API catalogue
+        run: npm run validate:catalogue
+
       - name: Lint
         run: npm run lint
 

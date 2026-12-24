@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/Button'
 import { copyToClipboard, formatBytes } from '@/lib/utils'
 import { ResponseHeaders } from './ResponseHeaders'
 import { ResponseMetadata } from './ResponseMetadata'
+import { JsonViewer } from '../ui/JsonViewer'
 
 const MAX_RENDER_CHARS = 200_000
 
@@ -24,6 +25,21 @@ interface ResponseViewerProps {
   isLoading: boolean
   activeTab: 'body' | 'headers' | 'metadata'
   onChangeTab: (tab: 'body' | 'headers' | 'metadata') => void
+}
+
+function isJsonResponse(contentType?: string, body?: string): boolean {
+  if (contentType && /application\/([a-z0-9.+-]+\+)?json/i.test(contentType)) {
+    return true
+  }
+  if (!body) return false
+  const trimmed = body.trim()
+  if (!trimmed.startsWith('{') && !trimmed.startsWith('[')) return false
+  try {
+    JSON.parse(trimmed)
+    return true
+  } catch {
+    return false
+  }
 }
 
 export function ResponseViewer({
@@ -45,14 +61,36 @@ export function ResponseViewer({
     }
   }
 
+  const treatAsJson = React.useMemo(() => {
+    if (!response || response.isBinary) return false
+    if (response.jsonParseError) return false
+    return (
+      Boolean(response.isJson) ||
+      isJsonResponse(response.contentType, response.rawBody)
+    )
+  }, [response])
+
   const formattedPayload = React.useMemo(() => {
     if (!response || response.rawBody.trim().length === 0) {
-      return { text: '', truncated: false }
+      return { text: '', truncated: false, totalChars: 0 }
     }
-    const full =
-      response.isJson && viewMode === 'pretty'
-        ? JSON.stringify(response.data, null, 2)
-        : response.rawBody
+
+    let full = response.rawBody
+    if (treatAsJson && viewMode === 'pretty') {
+      if (response.data !== undefined) {
+        try {
+          full = JSON.stringify(response.data, null, 2)
+        } catch {
+          full = response.rawBody
+        }
+      } else {
+        try {
+          full = JSON.stringify(JSON.parse(response.rawBody), null, 2)
+        } catch {
+          full = response.rawBody
+        }
+      }
+    }
 
     if (full.length > MAX_RENDER_CHARS) {
       return {
@@ -62,17 +100,20 @@ export function ResponseViewer({
       }
     }
     return { text: full, truncated: false, totalChars: full.length }
-  }, [response, viewMode])
+  }, [response, treatAsJson, viewMode])
 
   // Initial State: No request sent
   if (!isLoading && !response && !error) {
     return (
-      <div className="py-16 text-center">
-        <Inbox className="mx-auto size-5 text-[var(--text-muted)] mb-3" strokeWidth={1.6} />
-        <h3 className="text-sm font-medium text-[var(--text-primary)]">
+      <div className="py-14 text-center">
+        <Inbox
+          className="mx-auto mb-2.5 size-5 text-(--text-muted)"
+          strokeWidth={1.6}
+        />
+        <h3 className="text-sm font-medium text-(--text-primary)">
           No response yet
         </h3>
-        <p className="mt-1 text-xs text-[var(--text-muted)] max-w-xs mx-auto leading-relaxed">
+        <p className="mx-auto mt-1 max-w-xs text-xs leading-relaxed text-(--text-muted)">
           Send a request to inspect status, timing, headers, and body payload.
         </p>
       </div>
@@ -82,13 +123,13 @@ export function ResponseViewer({
   // Loading State
   if (isLoading) {
     return (
-      <div className="py-16 text-center">
-        <Loader2 className="mx-auto size-5 animate-spin text-[var(--accent)] mb-3" />
-        <h3 className="text-sm font-medium text-[var(--text-primary)]">
+      <div className="py-14 text-center">
+        <Loader2 className="mx-auto mb-2.5 size-5 animate-spin text-(--accent)" />
+        <h3 className="text-sm font-medium text-(--text-primary)">
           Sending request…
         </h3>
-        <p className="mt-1 text-xs text-[var(--text-muted)]">
-          Waiting for server response.
+        <p className="mt-1 text-xs text-(--text-muted)">
+          Waiting for remote server response.
         </p>
       </div>
     )
@@ -97,59 +138,59 @@ export function ResponseViewer({
   // Network or Execution Error (No response object)
   if (error && !response) {
     const isAbort = error.kind === 'abort'
-    const borderClass = isAbort
-      ? 'border-[var(--warning)]/40'
-      : 'border-[var(--danger)]/35'
-    const headingColor = isAbort
-      ? 'text-[var(--warning)]'
-      : 'text-[var(--danger)]'
+    const accentBorder = isAbort
+      ? 'border-l-(--warning)'
+      : 'border-l-(--danger)'
+    const headingColor = isAbort ? 'text-(--warning)' : 'text-(--danger)'
 
     return (
       <div
-        className={`border ${borderClass} rounded-lg bg-[var(--bg-surface)] p-5 shadow-xs space-y-3`}
+        className={`space-y-3 rounded-sm border border-(--border-color) border-l-2 ${accentBorder} bg-(--bg-surface) p-4`}
       >
         <div
-          className={`flex items-center gap-2 ${headingColor} font-semibold text-sm`}
+          className={`flex items-center gap-2 ${headingColor} text-sm font-semibold`}
         >
           <AlertTriangle className="size-4 shrink-0" />
           <span>{error.message}</span>
         </div>
 
         {error.details && (
-          <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+          <p className="text-xs leading-relaxed text-(--text-secondary)">
             {error.details}
           </p>
         )}
 
-        <div className="p-3 rounded bg-[var(--bg-surface-raised)] border border-[var(--border-color)] font-mono text-[11px] text-[var(--text-muted)] space-y-1">
-          <div>Error Type: {error.kind.toUpperCase()}</div>
+        <dl className="grid grid-cols-[90px_1fr] gap-y-1.5 border-t border-(--border-subtle) pt-2.5 font-mono text-[11px]">
+          <dt className="text-(--text-muted)">Type</dt>
+          <dd className="text-(--text-primary)">{error.kind.toUpperCase()}</dd>
           {error.durationMs !== undefined && (
-            <div>Duration: {error.durationMs} ms</div>
+            <>
+              <dt className="text-(--text-muted)">Duration</dt>
+              <dd className="tabular-nums text-(--text-primary)">
+                {error.durationMs} ms
+              </dd>
+            </>
           )}
           {error.requestUrl && (
-            <div className="truncate">Target: {error.requestUrl}</div>
+            <>
+              <dt className="text-(--text-muted)">Target</dt>
+              <dd className="truncate text-(--text-secondary)">
+                {error.requestUrl}
+              </dd>
+            </>
           )}
-        </div>
+        </dl>
 
         {!isAbort && (
-          <div className="text-[11px] text-[var(--text-muted)] leading-relaxed">
-            <strong>Troubleshooting tips:</strong>
-            <ul className="list-disc pl-4 mt-1 space-y-0.5">
-              <li>
-                Verify the target server is online, resolves via DNS, and has a
-                valid TLS certificate.
-              </li>
-              <li>
-                If testing a third-party API, verify it enables{' '}
-                <code className="font-mono">Access-Control-Allow-Origin</code>{' '}
-                for browser requests.
-              </li>
-              <li>
-                Avoid <code className="font-mono">http://</code> endpoints when
-                loading Rivet from <code className="font-mono">https://</code>{' '}
-                (mixed content restriction).
-              </li>
-            </ul>
+          <div className="border-t border-(--border-subtle) pt-2.5 text-[11px] leading-relaxed text-(--text-muted)">
+            <span className="font-medium text-(--text-secondary)">
+              Troubleshooting:
+            </span>{' '}
+            Verify server reachability and DNS/TLS, ensure{' '}
+            <code className="font-mono">Access-Control-Allow-Origin</code> is
+            enabled for browser requests, and avoid{' '}
+            <code className="font-mono">http://</code> targets from{' '}
+            <code className="font-mono">https://</code> pages.
           </div>
         )}
       </div>
@@ -160,21 +201,33 @@ export function ResponseViewer({
 
   const isHttpError = response.status >= 400
   const headerCount = Object.keys(response.headers).length
+  const useJsonViewer =
+    treatAsJson &&
+    viewMode === 'pretty' &&
+    !formattedPayload.truncated &&
+    response.rawBody.trim().length > 0
+
+  const jsonViewerValue =
+    response.data !== undefined ? response.data : response.rawBody
+
+  const shortContentType = response.contentType
+    ? response.contentType.split(';')[0].trim()
+    : undefined
 
   return (
     <div className="min-w-0">
       {/* Compact Response Status & Tab Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-color)] pb-0">
-        <div className="flex flex-wrap items-center gap-3 pb-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-(--border-color)">
+        <div className="flex flex-wrap items-center gap-2.5 pb-2">
           <StatusBadge
             status={response.status}
             statusText={response.statusText}
           />
-          <span className="text-xs font-mono tabular-nums text-[var(--text-secondary)]">
+          <span className="font-mono text-xs tabular-nums text-(--text-secondary)">
             {response.durationMs} ms
           </span>
           <span
-            className="text-xs font-mono tabular-nums text-[var(--text-muted)]"
+            className="font-mono text-xs tabular-nums text-(--text-muted)"
             title={
               response.sizeSource === 'decoded'
                 ? 'Decoded UTF-8 body byte length'
@@ -185,23 +238,28 @@ export function ResponseViewer({
           >
             {formatBytes(response.sizeBytes)}
           </span>
+          {shortContentType && (
+            <span className="hidden truncate font-mono text-[11px] text-(--text-muted) sm:inline max-w-[160px]">
+              {shortContentType}
+            </span>
+          )}
         </div>
 
         {/* Tab Selection */}
         <div
           role="tablist"
           aria-label="Response views"
-          className="flex items-center gap-4"
+          className="flex items-center gap-5"
         >
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === 'body'}
             onClick={() => onChangeTab('body')}
-            className={`flex items-center gap-1.5 py-2.5 text-xs font-medium border-b-2 -mb-px transition-colors ${
+            className={`-mb-px flex items-center gap-1.5 border-b-2 py-2 text-xs font-medium transition-colors ${
               activeTab === 'body'
-                ? 'border-[var(--accent)] text-[var(--text-primary)]'
-                : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                ? 'border-(--accent) text-(--text-primary)'
+                : 'border-transparent text-(--text-muted) hover:text-(--text-primary)'
             }`}
           >
             <FileCode className="size-3.5" />
@@ -212,15 +270,15 @@ export function ResponseViewer({
             role="tab"
             aria-selected={activeTab === 'headers'}
             onClick={() => onChangeTab('headers')}
-            className={`flex items-center gap-1.5 py-2.5 text-xs font-medium border-b-2 -mb-px transition-colors ${
+            className={`-mb-px flex items-center gap-1.5 border-b-2 py-2 text-xs font-medium transition-colors ${
               activeTab === 'headers'
-                ? 'border-[var(--accent)] text-[var(--text-primary)]'
-                : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                ? 'border-(--accent) text-(--text-primary)'
+                : 'border-transparent text-(--text-muted) hover:text-(--text-primary)'
             }`}
           >
             <Layers className="size-3.5" />
             <span>Headers</span>
-            <span className="text-[10px] font-mono tabular-nums text-[var(--text-muted)]">
+            <span className="rounded-sm bg-(--bg-surface-raised) px-1.5 py-0.5 font-mono text-[10px] leading-none tabular-nums text-(--text-secondary)">
               {headerCount}
             </span>
           </button>
@@ -229,10 +287,10 @@ export function ResponseViewer({
             role="tab"
             aria-selected={activeTab === 'metadata'}
             onClick={() => onChangeTab('metadata')}
-            className={`flex items-center gap-1.5 py-2.5 text-xs font-medium border-b-2 -mb-px transition-colors ${
+            className={`-mb-px flex items-center gap-1.5 border-b-2 py-2 text-xs font-medium transition-colors ${
               activeTab === 'metadata'
-                ? 'border-[var(--accent)] text-[var(--text-primary)]'
-                : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                ? 'border-(--accent) text-(--text-primary)'
+                : 'border-transparent text-(--text-muted) hover:text-(--text-primary)'
             }`}
           >
             <Info className="size-3.5" />
@@ -243,59 +301,59 @@ export function ResponseViewer({
 
       {/* HTTP Error notification banner if 4xx or 5xx */}
       {isHttpError && (
-        <div className="mt-3 px-3 py-2 rounded-md bg-[var(--warning-surface)] border border-[var(--warning)]/25 text-xs text-[var(--warning)] flex items-center justify-between">
-          <span className="flex items-center gap-1.5 font-medium">
-            <AlertTriangle className="size-3.5 shrink-0" />
-            Server responded with HTTP {response.status} ({response.statusText}
-            ). Body payload is preserved below.
+        <div className="mt-3 flex items-center gap-1.5 rounded-sm border border-(--warning)/25 bg-(--warning-surface) px-3 py-2 text-xs font-medium text-(--warning)">
+          <AlertTriangle className="size-3.5 shrink-0" />
+          <span>
+            HTTP {response.status} ({response.statusText}) — response body
+            preserved below.
           </span>
         </div>
       )}
 
       {/* Body Tab Panel */}
       {activeTab === 'body' && (
-        <div role="tabpanel" className="pt-3 space-y-2.5">
+        <div role="tabpanel" className="space-y-2.5 pt-3">
           {response.jsonParseError && (
-            <div className="px-3 py-2 rounded bg-[var(--warning-surface)] border border-[var(--warning)]/25 text-[11px] text-[var(--warning)] flex items-start gap-2">
-              <AlertTriangle className="size-3.5 shrink-0 mt-0.5" />
+            <div className="flex items-start gap-2 rounded-sm border border-(--warning)/25 bg-(--warning-surface) px-3 py-2 text-[11px] text-(--warning)">
+              <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
               <span>
-                Response declared a JSON content type, but parsing failed:{' '}
+                Response declared JSON content type, but parsing failed:{' '}
                 <code className="font-mono">{response.jsonParseError}</code>.
-                Showing raw text below.
+                Showing raw text.
               </span>
             </div>
           )}
 
           {/* Controls bar */}
-          <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
+          <div className="flex items-center justify-between text-xs text-(--text-muted)">
             <div className="flex items-center gap-2">
               <span className="font-mono text-[11px]">
                 {response.isBinary
                   ? `Binary (${response.contentType || 'octet-stream'})`
-                  : response.isJson
+                  : treatAsJson
                     ? 'JSON'
                     : response.contentType || 'Text'}
               </span>
-              {response.isJson && (
-                <div className="flex items-center border border-[var(--border-color)] rounded overflow-hidden">
+              {treatAsJson && (
+                <div className="flex overflow-hidden rounded-sm border border-(--border-color)">
                   <button
                     type="button"
                     onClick={() => setViewMode('pretty')}
-                    className={`px-2 py-0.5 text-[10px] font-mono ${
+                    className={`px-2 py-0.5 font-mono text-[10.5px] transition-colors ${
                       viewMode === 'pretty'
-                        ? 'bg-[var(--bg-surface-raised)] font-semibold text-[var(--text-primary)]'
-                        : 'text-[var(--text-muted)]'
+                        ? 'bg-(--bg-surface-raised) font-semibold text-(--text-primary)'
+                        : 'text-(--text-muted) hover:text-(--text-primary)'
                     }`}
                   >
-                    Pretty
+                    Tree
                   </button>
                   <button
                     type="button"
                     onClick={() => setViewMode('raw')}
-                    className={`px-2 py-0.5 text-[10px] font-mono ${
+                    className={`px-2 py-0.5 font-mono text-[10.5px] transition-colors ${
                       viewMode === 'raw'
-                        ? 'bg-[var(--bg-surface-raised)] font-semibold text-[var(--text-primary)]'
-                        : 'text-[var(--text-muted)]'
+                        ? 'bg-(--bg-surface-raised) font-semibold text-(--text-primary)'
+                        : 'text-(--text-muted) hover:text-(--text-primary)'
                     }`}
                   >
                     Raw
@@ -304,51 +362,59 @@ export function ResponseViewer({
               )}
             </div>
 
-            {response.rawBody && !response.isBinary && (
+            {!useJsonViewer && response.rawBody && !response.isBinary && (
               <Button
                 type="button"
                 variant="outline"
                 size="xs"
-                onClick={copyBody}
+                onClick={() => void copyBody()}
                 className="h-7 text-[11px]"
               >
                 {copied ? (
-                  <Check className="size-3 text-[var(--success)] mr-1" />
+                  <Check className="size-3 text-(--success)" />
                 ) : (
-                  <Copy className="size-3 mr-1" />
+                  <Copy className="size-3" />
                 )}
-                {copied ? 'Copied' : 'Copy Payload'}
+                <span>{copied ? 'Copied' : 'Copy'}</span>
               </Button>
             )}
           </div>
 
           {formattedPayload.truncated && (
-            <div className="px-3 py-1.5 rounded bg-[var(--info-surface)] border border-[var(--info)]/25 text-[11px] text-[var(--info)]">
+            <div className="rounded-sm border border-(--info)/25 bg-(--info-surface) px-3 py-1.5 text-[11px] text-(--info)">
               Display truncated to {MAX_RENDER_CHARS.toLocaleString()} of{' '}
-              {formattedPayload.totalChars?.toLocaleString()} characters for
-              responsiveness. Use &ldquo;Copy Payload&rdquo; for the full body.
+              {formattedPayload.totalChars.toLocaleString()} characters for
+              responsiveness. Use &ldquo;Copy&rdquo; for the full body.
             </div>
           )}
 
           {/* Response Payload Viewer */}
-          <div className="border border-[var(--border-color)] rounded-md bg-[var(--bg-surface-raised)] p-3 overflow-x-auto max-h-[500px]">
-            {response.rawBody.trim().length === 0 ? (
-              <div className="text-xs text-[var(--text-muted)] italic py-4 text-center">
-                (Empty response body
-                {response.status === 204 ? ' — 204 No Content' : ''})
-              </div>
-            ) : (
+          {response.rawBody.trim().length === 0 ? (
+            <div className="rounded-sm border border-(--border-subtle) bg-(--bg-surface-raised) py-6 text-center text-xs italic text-(--text-muted)">
+              Empty response body
+              {response.status === 204 ? ' (204 No Content)' : ''}
+            </div>
+          ) : useJsonViewer ? (
+            <JsonViewer
+              value={jsonViewerValue}
+              title={response.contentType || 'application/json'}
+              showToolbar={true}
+              defaultExpandDepth={2}
+              maxHeightClassName="max-h-[460px]"
+            />
+          ) : (
+            <div className="max-h-[460px] overflow-x-auto rounded-sm border border-(--border-color) bg-(--bg-app) p-3">
               <pre
-                className={`font-mono text-xs text-[var(--text-primary)] leading-relaxed ${
-                  response.isJson && viewMode === 'pretty'
+                className={`font-mono text-xs leading-relaxed text-(--text-primary) ${
+                  treatAsJson && viewMode === 'pretty'
                     ? 'whitespace-pre'
-                    : 'whitespace-pre-wrap break-all'
+                    : 'whitespace-pre-wrap wrap-break-word'
                 }`}
               >
                 {formattedPayload.text}
               </pre>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       )}
 

@@ -11,6 +11,7 @@ export function AuthEditor({ auth, onChange }: AuthEditorProps) {
   const [showSecret, setShowSecret] = React.useState(false)
 
   const handleTypeChange = (type: 'none' | 'bearer' | 'basic') => {
+    setShowSecret(false)
     if (type === 'none') {
       onChange({ type: 'none' })
     } else if (type === 'bearer') {
@@ -21,129 +22,133 @@ export function AuthEditor({ auth, onChange }: AuthEditorProps) {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div className="text-xs font-medium text-[var(--text-secondary)]">
-          Authentication Method
+    <div className="space-y-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs font-medium text-(--text-secondary)">
+          Authentication
+        </span>
+
+        <div
+          role="group"
+          aria-label="Authentication method"
+          className="inline-flex items-center rounded-sm border border-(--border-color) bg-(--bg-app) p-0.5"
+        >
+          {(
+            [
+              { id: 'none', label: 'None' },
+              { id: 'bearer', label: 'Bearer' },
+              { id: 'basic', label: 'Basic' },
+            ] as const
+          ).map((mode) => (
+            <button
+              key={mode.id}
+              type="button"
+              onClick={() => handleTypeChange(mode.id)}
+              className={`rounded-sm px-2.5 py-1 text-xs font-medium transition-colors ${
+                auth.type === mode.id
+                  ? 'bg-(--bg-surface) font-semibold text-(--text-primary) shadow-2xs'
+                  : 'text-(--text-muted) hover:text-(--text-primary)'
+              }`}
+            >
+              {mode.label}
+            </button>
+          ))}
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => handleTypeChange('none')}
-          className={`px-3 py-1.5 text-xs font-medium rounded border transition-colors ${
-            auth.type === 'none'
-              ? 'border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--text-primary)] font-semibold'
-              : 'border-[var(--border-color)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-          }`}
-        >
-          No Auth
-        </button>
-        <button
-          type="button"
-          onClick={() => handleTypeChange('bearer')}
-          className={`px-3 py-1.5 text-xs font-medium rounded border transition-colors ${
-            auth.type === 'bearer'
-              ? 'border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--text-primary)] font-semibold'
-              : 'border-[var(--border-color)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-          }`}
-        >
-          Bearer Token
-        </button>
-        <button
-          type="button"
-          onClick={() => handleTypeChange('basic')}
-          className={`px-3 py-1.5 text-xs font-medium rounded border transition-colors ${
-            auth.type === 'basic'
-              ? 'border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--text-primary)] font-semibold'
-              : 'border-[var(--border-color)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-          }`}
-        >
-          Basic Auth
-        </button>
-      </div>
-
       {auth.type === 'none' && (
-        <div className="p-5 border border-dashed border-[var(--border-color)] rounded-md text-center text-xs text-[var(--text-muted)]">
-          This request will not attach authorization headers.
+        <div className="border-y border-(--border-subtle) py-6 text-center text-xs text-(--text-muted)">
+          No authorization header will be attached to this request.
         </div>
       )}
 
       {auth.type === 'bearer' && (
-        <div className="space-y-3 p-4 border border-[var(--border-color)] rounded-md bg-[var(--bg-surface)]">
-          <div>
-            <label className="block text-xs font-mono text-[var(--text-secondary)] mb-1.5">
-              Token Value
-            </label>
-            <div className="relative flex items-center">
-              <input
-                type={showSecret ? 'text' : 'password'}
-                value={auth.token}
-                onChange={(e) =>
-                  onChange({ type: 'bearer', token: e.target.value })
-                }
-                placeholder="eyJh..."
-                className="w-full h-9 px-3 pr-10 text-xs font-mono bg-[var(--bg-surface-raised)] border border-[var(--border-color)] rounded text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--accent)]"
-              />
-              <button
-                type="button"
-                onClick={() => setShowSecret(!showSecret)}
-                className="absolute right-2.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] p-1"
-                aria-label={showSecret ? 'Hide token' : 'Show token'}
-              >
-                {showSecret ? (
-                  <EyeOff className="size-3.5" />
-                ) : (
-                  <Eye className="size-3.5" />
-                )}
-              </button>
-            </div>
-            <p className="mt-1.5 text-[11px] text-[var(--text-muted)]">
-              Will be appended as:{' '}
-              <code className="font-mono text-[var(--text-secondary)]">
-                Authorization: Bearer &lt;token&gt;
-              </code>
-            </p>
+        <div className="space-y-2 border-t border-(--border-subtle) pt-3">
+          <label
+            htmlFor="rivet-bearer-token"
+            className="block font-mono text-[11px] font-medium text-(--text-secondary)"
+          >
+            Bearer Token
+          </label>
+          <div className="relative flex items-center">
+            <input
+              id="rivet-bearer-token"
+              type={showSecret ? 'text' : 'password'}
+              value={auth.token}
+              onChange={(e) =>
+                onChange({ type: 'bearer', token: e.target.value })
+              }
+              placeholder="eyJh..."
+              autoComplete="off"
+              className="h-8 w-full rounded-sm border border-(--border-color) bg-(--bg-surface) px-3 pr-9 font-mono text-xs text-(--text-primary) placeholder:text-(--text-muted) outline-none focus:border-(--accent)"
+            />
+            <button
+              type="button"
+              onClick={() => setShowSecret((prev) => !prev)}
+              className="absolute right-2 rounded-sm p-1 text-(--text-muted) hover:text-(--text-primary)"
+              aria-label={showSecret ? 'Hide token' : 'Show token'}
+            >
+              {showSecret ? (
+                <EyeOff className="size-3.5" />
+              ) : (
+                <Eye className="size-3.5" />
+              )}
+            </button>
           </div>
+          <p className="text-[11px] text-(--text-muted)">
+            Sent as{' '}
+            <code className="font-mono text-(--text-secondary)">
+              Authorization: Bearer &lt;token&gt;
+            </code>
+          </p>
         </div>
       )}
 
       {auth.type === 'basic' && (
-        <div className="space-y-3 p-4 border border-[var(--border-color)] rounded-md bg-[var(--bg-surface)]">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="space-y-2.5 border-t border-(--border-subtle) pt-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-mono text-[var(--text-secondary)] mb-1.5">
+              <label
+                htmlFor="rivet-basic-username"
+                className="mb-1 block font-mono text-[11px] font-medium text-(--text-secondary)"
+              >
                 Username
               </label>
               <input
+                id="rivet-basic-username"
                 type="text"
                 value={auth.username}
                 onChange={(e) =>
                   onChange({ ...auth, username: e.target.value })
                 }
                 placeholder="admin"
-                className="w-full h-9 px-3 text-xs font-mono bg-[var(--bg-surface-raised)] border border-[var(--border-color)] rounded text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--accent)]"
+                autoComplete="off"
+                className="h-8 w-full rounded-sm border border-(--border-color) bg-(--bg-surface) px-3 font-mono text-xs text-(--text-primary) placeholder:text-(--text-muted) outline-none focus:border-(--accent)"
               />
             </div>
             <div>
-              <label className="block text-xs font-mono text-[var(--text-secondary)] mb-1.5">
+              <label
+                htmlFor="rivet-basic-password"
+                className="mb-1 block font-mono text-[11px] font-medium text-(--text-secondary)"
+              >
                 Password
               </label>
               <div className="relative flex items-center">
                 <input
+                  id="rivet-basic-password"
                   type={showSecret ? 'text' : 'password'}
                   value={auth.password}
                   onChange={(e) =>
                     onChange({ ...auth, password: e.target.value })
                   }
                   placeholder="••••••••"
-                  className="w-full h-9 px-3 pr-10 text-xs font-mono bg-[var(--bg-surface-raised)] border border-[var(--border-color)] rounded text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--accent)]"
+                  autoComplete="off"
+                  className="h-8 w-full rounded-sm border border-(--border-color) bg-(--bg-surface) px-3 pr-9 font-mono text-xs text-(--text-primary) placeholder:text-(--text-muted) outline-none focus:border-(--accent)"
                 />
                 <button
                   type="button"
-                  onClick={() => setShowSecret(!showSecret)}
-                  className="absolute right-2.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] p-1"
+                  onClick={() => setShowSecret((prev) => !prev)}
+                  className="absolute right-2 rounded-sm p-1 text-(--text-muted) hover:text-(--text-primary)"
                   aria-label={showSecret ? 'Hide password' : 'Show password'}
                 >
                   {showSecret ? (
@@ -155,26 +160,21 @@ export function AuthEditor({ auth, onChange }: AuthEditorProps) {
               </div>
             </div>
           </div>
-          <p className="text-[11px] text-[var(--text-muted)]">
-            Will be base64-encoded and sent as:{' '}
-            <code className="font-mono text-[var(--text-secondary)]">
-              Authorization: Basic &lt;base64(username:password)&gt;
+          <p className="text-[11px] text-(--text-muted)">
+            UTF-8 Base64 encoded as{' '}
+            <code className="font-mono text-(--text-secondary)">
+              Authorization: Basic &lt;base64&gt;
             </code>
           </p>
         </div>
       )}
 
-      {/* Security Privacy Note */}
-      <div className="flex items-start gap-2.5 p-3 rounded-md bg-[var(--bg-surface-raised)] border border-[var(--border-color)] text-[11px] text-[var(--text-muted)]">
-        <ShieldCheck className="size-4 text-[var(--accent)] shrink-0 mt-0.5" />
-        <div className="leading-relaxed">
-          <strong className="text-[var(--text-primary)] font-medium">
-            Privacy Notice:
-          </strong>{' '}
-          Rivet is a client-side developer tool. Credentials are transmitted
-          directly to your target endpoint and are never recorded in request
-          history or saved in permanent storage.
-        </div>
+      <div className="flex items-start gap-2 border-l-2 border-(--border-strong) pl-2.5 text-[11px] leading-relaxed text-(--text-muted)">
+        <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-(--accent)" />
+        <span>
+          Credentials are sent directly to your target endpoint and are never
+          saved in local history, URLs, or copied cURL commands.
+        </span>
       </div>
     </div>
   )

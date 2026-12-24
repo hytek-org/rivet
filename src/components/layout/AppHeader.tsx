@@ -1,10 +1,10 @@
 import * as React from 'react'
 import { Link, useRouterState } from '@tanstack/react-router'
 import {
-  ArrowUpRight,
   BookOpen,
   Command,
   Compass,
+  FolderKanban,
   History as HistoryIcon,
   Menu,
   Moon,
@@ -23,6 +23,7 @@ interface AppHeaderProps {
 
 const navigation = [
   { label: 'Playground', to: '/playground', icon: Terminal },
+  { label: 'Collections', to: '/collections', icon: FolderKanban },
   { label: 'Explore', to: '/explore', icon: Compass },
   { label: 'History', to: '/history', icon: HistoryIcon },
   { label: 'Docs', to: '/docs', icon: BookOpen },
@@ -54,29 +55,23 @@ export function AppHeader({ onOpenCommandPalette }: AppHeaderProps) {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [mobileMenuOpen])
 
-  const navClass = (active: boolean) =>
-    `group relative inline-flex h-[60px] items-center gap-1.5 px-3 text-[12px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-inset ${
-      active
-        ? 'text-[var(--text-primary)]'
-        : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-    }`
-
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-[var(--border-color)] bg-[var(--bg-surface)]/90 backdrop-blur-xl supports-[backdrop-filter]:bg-[var(--bg-surface)]/80">
-      <div className="mx-auto flex h-[60px] max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Brand and primary navigation */}
-        <div className="flex min-w-0 items-center gap-7">
+    <header className="sticky top-0 z-40 w-full border-b border-[var(--border-subtle)] bg-[color-mix(in_srgb,var(--bg-surface)_86%,transparent)] backdrop-blur-xl">
+      <div className="mx-auto flex h-14 max-w-[1360px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        {/* Brand & navigation */}
+        <div className="flex min-w-0 items-center gap-6">
           <Link
             to="/"
             aria-label="Rivet home"
-            className="inline-flex shrink-0 items-center rounded-md outline-none transition-opacity hover:opacity-80 focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            className="inline-flex shrink-0 items-center rounded-[var(--radius-control)] py-1 transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
           >
-            <RivetLogo size={30} showLabel />
+            <RivetLogo size={22} showLabel />
           </Link>
 
-          <div className="hidden h-5 w-px bg-[var(--border-color)] md:block" />
-
-          <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex">
+          <nav
+            aria-label="Main navigation"
+            className="hidden items-center gap-0.5 md:flex"
+          >
             {navigation.map((item) => {
               const Icon = item.icon
               const active =
@@ -87,11 +82,15 @@ export function AppHeader({ onOpenCommandPalette }: AppHeaderProps) {
                   key={item.to}
                   to={item.to}
                   aria-current={active ? 'page' : undefined}
-                  className={navClass(active)}
+                  className={`group inline-flex h-8 items-center gap-1.5 rounded-[var(--radius-control)] px-2.5 text-[12.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${
+                    active
+                      ? 'bg-[var(--bg-surface-raised)] text-[var(--text-primary)] shadow-[inset_0_0_0_1px_var(--border-subtle)]'
+                      : 'text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
+                  }`}
                 >
                   <Icon
                     aria-hidden="true"
-                    className={`size-[14px] transition-colors ${
+                    className={`size-3.5 transition-colors ${
                       active
                         ? 'text-[var(--accent)]'
                         : 'text-[var(--text-muted)] group-hover:text-[var(--text-secondary)]'
@@ -99,9 +98,6 @@ export function AppHeader({ onOpenCommandPalette }: AppHeaderProps) {
                     strokeWidth={1.8}
                   />
                   <span>{item.label}</span>
-                  {active && (
-                    <span className="absolute inset-x-3 bottom-0 h-[1.5px] bg-[var(--accent)]" />
-                  )}
                 </Link>
               )
             })}
@@ -109,22 +105,21 @@ export function AppHeader({ onOpenCommandPalette }: AppHeaderProps) {
         </div>
 
         {/* Utilities */}
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={onOpenCommandPalette}
             aria-label="Open search and command palette"
-            className="group inline-flex h-9 items-center gap-2 rounded-md border border-[var(--border-color)] bg-[var(--bg-app)] px-2.5 text-[12px] text-[var(--text-muted)] transition-colors hover:border-[var(--text-muted)]/50 hover:bg-[var(--bg-surface-raised)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:px-3"
+            className="group inline-flex h-8 items-center gap-2 rounded-[var(--radius-control)] border border-[var(--border-color)] bg-[var(--bg-app)]/80 px-2.5 text-[12px] text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] sm:w-44 sm:justify-between"
           >
-            <Search size={14} strokeWidth={1.8} />
-            <span className="hidden sm:inline">Search</span>
-            <kbd className="ml-1 hidden items-center gap-0.5 rounded border border-[var(--border-color)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[10px] leading-none text-[var(--text-muted)] sm:inline-flex">
-              <Command size={10} />
-              K
+            <span className="inline-flex items-center gap-1.5">
+              <Search className="size-3.5" strokeWidth={1.8} />
+              <span className="hidden sm:inline">Jump to...</span>
+            </span>
+            <kbd className="hidden items-center gap-0.5 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[10px] leading-none text-[var(--text-muted)] sm:inline-flex">
+              <Command className="size-2.5" />K
             </kbd>
           </button>
-
-          <div className="mx-0.5 hidden h-5 w-px bg-[var(--border-color)] sm:block" />
 
           <Button
             type="button"
@@ -133,12 +128,12 @@ export function AppHeader({ onOpenCommandPalette }: AppHeaderProps) {
             onClick={toggleTheme}
             aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
             title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-            className="text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            className="size-8 rounded-[var(--radius-control)] border border-transparent text-[var(--text-secondary)] hover:border-[var(--border-subtle)] hover:text-[var(--text-primary)]"
           >
             {theme === 'dark' ? (
-              <Sun className="size-4" strokeWidth={1.8} />
+              <Sun className="size-3.5" strokeWidth={1.8} />
             ) : (
-              <Moon className="size-4" strokeWidth={1.8} />
+              <Moon className="size-3.5" strokeWidth={1.8} />
             )}
           </Button>
 
@@ -147,28 +142,30 @@ export function AppHeader({ onOpenCommandPalette }: AppHeaderProps) {
             onClick={() => setMobileMenuOpen((open) => !open)}
             aria-expanded={mobileMenuOpen}
             aria-controls="rivet-mobile-navigation"
-            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="inline-flex size-9 items-center justify-center rounded-md text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface-raised)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] md:hidden"
+            aria-label={
+              mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'
+            }
+            className="inline-flex size-8 items-center justify-center rounded-[var(--radius-control)] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface-raised)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] md:hidden"
           >
             {mobileMenuOpen ? (
-              <X size={18} strokeWidth={1.8} />
+              <X className="size-4" strokeWidth={1.8} />
             ) : (
-              <Menu size={18} strokeWidth={1.8} />
+              <Menu className="size-4" strokeWidth={1.8} />
             )}
           </button>
         </div>
       </div>
 
-      {/* Mobile navigation */}
+      {/* Mobile drawer */}
       {mobileMenuOpen && (
         <div
           id="rivet-mobile-navigation"
-          className="border-t border-[var(--border-color)] bg-[var(--bg-surface)] px-4 pb-4 pt-3 md:hidden sm:px-6"
+          className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 pb-4 pt-2.5 md:hidden sm:px-6"
         >
-          <nav aria-label="Mobile navigation" className="mx-auto max-w-[1440px] space-y-1">
+          <nav aria-label="Mobile navigation" className="space-y-1">
             {navigation.map((item) => {
               const Icon = item.icon
-             const active =
+              const active =
                 currentPath === item.to || currentPath.startsWith(`${item.to}/`)
 
               return (
@@ -177,39 +174,41 @@ export function AppHeader({ onOpenCommandPalette }: AppHeaderProps) {
                   to={item.to}
                   aria-current={active ? 'page' : undefined}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`flex min-h-11 items-center gap-3 rounded-md px-3 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+                  className={`flex min-h-10 items-center gap-3 rounded-[var(--radius-control)] px-3 text-[13px] font-medium transition-colors ${
                     active
                       ? 'bg-[var(--bg-surface-raised)] text-[var(--text-primary)]'
-                      : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-raised)] hover:text-[var(--text-primary)]'
+                      : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   <Icon
-                    size={16}
+                    className={`size-4 ${
+                      active ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'
+                    }`}
                     strokeWidth={1.8}
-                    className={active ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'}
                   />
                   <span>{item.label === 'Docs' ? 'Documentation' : item.label}</span>
-                  {active && <span className="ml-auto size-1.5 rounded-full bg-[var(--accent)]" />}
-                  <ArrowUpRight
-                    size={13}
-                    className={`ml-auto opacity-0 ${active ? 'hidden' : 'group-hover:opacity-50'}`}
-                  />
+                  {active && (
+                    <span className="ml-auto size-1.5 rounded-full bg-[var(--accent)]" />
+                  )}
                 </Link>
               )
             })}
           </nav>
-          <div className="mx-auto mt-3 max-w-[1440px] border-t border-[var(--border-color)] pt-3">
+
+          <div className="mt-2.5 border-t border-[var(--border-subtle)] pt-2.5">
             <button
               type="button"
               onClick={() => {
                 setMobileMenuOpen(false)
                 onOpenCommandPalette()
               }}
-              className="flex min-h-10 w-full items-center gap-3 rounded-md px-3 text-[12px] text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-surface-raised)] hover:text-[var(--text-primary)]"
+              className="flex h-10 w-full items-center gap-3 rounded-[var(--radius-control)] px-3 text-[12.5px] text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
             >
-              <Search size={15} />
-              Search Rivet
-              <kbd className="ml-auto rounded border border-[var(--border-color)] px-1.5 py-0.5 font-mono text-[10px]">⌘ K</kbd>
+              <Search className="size-4" />
+              <span>Command palette</span>
+              <kbd className="ml-auto rounded border border-[var(--border-subtle)] bg-[var(--bg-app)] px-1.5 py-0.5 font-mono text-[10px]">
+                ⌘K
+              </kbd>
             </button>
           </div>
         </div>

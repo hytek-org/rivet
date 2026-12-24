@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { Plus, Trash2, Check, Copy } from 'lucide-react'
+import { Plus, Trash2, Check, Copy, CopyPlus } from 'lucide-react'
 import type { KeyValuePair } from '@/lib/http/types'
 import { Button } from '@/components/ui/Button'
 import { copyToClipboard } from '@/lib/utils'
@@ -22,6 +22,19 @@ export function QueryEditor({ params, onChange }: QueryEditorProps) {
     onChange(params.map((p) => (p.id === id ? { ...p, [field]: val } : p)))
   }
 
+  const handleDuplicate = (param: KeyValuePair) => {
+    const clone: KeyValuePair = {
+      id: `param-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      key: param.key,
+      value: param.value,
+      enabled: param.enabled,
+    }
+    const idx = params.findIndex((p) => p.id === param.id)
+    const next = [...params]
+    next.splice(idx + 1, 0, clone)
+    onChange(next)
+  }
+
   const handleDelete = (id: string) => {
     onChange(params.filter((p) => p.id !== id))
   }
@@ -40,7 +53,6 @@ export function QueryEditor({ params, onChange }: QueryEditorProps) {
     onChange([])
   }
 
-  // Generate query string preview
   const queryString = React.useMemo(() => {
     const active = params.filter((p) => p.enabled && p.key.trim().length > 0)
     if (active.length === 0) return ''
@@ -58,21 +70,25 @@ export function QueryEditor({ params, onChange }: QueryEditorProps) {
     }
   }
 
+  const activeCount = params.filter((p) => p.enabled && p.key.trim()).length
+
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <div className="text-xs font-medium text-[var(--text-secondary)]">
-          Query Parameters (
-          {params.filter((p) => p.enabled && p.key.trim()).length} active)
+    <div className="space-y-2.5">
+      <div className="flex items-center justify-between gap-2">
+        <div className="text-xs font-medium text-(--text-secondary)">
+          Query Parameters{' '}
+          <span className="font-mono text-[11px] tabular-nums text-(--text-muted)">
+            ({activeCount} active)
+          </span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           {params.length > 0 && (
             <Button
               type="button"
               variant="ghost"
               size="xs"
               onClick={handleClearAll}
-              className="text-[var(--text-muted)] hover:text-red-500"
+              className="text-(--text-muted) hover:text-(--danger)"
             >
               Clear all
             </Button>
@@ -83,37 +99,39 @@ export function QueryEditor({ params, onChange }: QueryEditorProps) {
             size="xs"
             onClick={handleAdd}
           >
-            <Plus className="size-3 mr-1" />
-            Add parameter
+            <Plus className="size-3" />
+            <span>Add param</span>
           </Button>
         </div>
       </div>
 
       {params.length === 0 ? (
-        <div className="p-6 border border-dashed border-[var(--border-color)] rounded-md text-center text-xs text-[var(--text-muted)]">
+        <div className="border-y border-(--border-subtle) py-6 text-center text-xs text-(--text-muted)">
           No query parameters configured.{' '}
           <button
             type="button"
             onClick={handleAdd}
-            className="text-[var(--accent)] hover:underline ml-1 font-medium"
+            className="ml-1 font-medium text-(--accent) hover:underline"
           >
             Add one
           </button>
         </div>
       ) : (
-        <div className="border border-[var(--border-color)] rounded-md overflow-hidden bg-[var(--bg-surface)]">
-          <div className="grid grid-cols-[36px_1fr_1fr_40px] gap-2 px-3 py-1.5 bg-[var(--bg-surface-raised)] border-b border-[var(--border-color)] text-[11px] font-mono text-[var(--text-muted)]">
+        <div className="border-t border-(--border-color)">
+          <div className="grid grid-cols-[28px_minmax(0,1fr)_minmax(0,1fr)_56px] gap-2 border-b border-(--border-color) px-1.5 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.06em] text-(--text-muted)">
             <span className="text-center">On</span>
-            <span>Parameter Key</span>
+            <span>Key</span>
             <span>Value</span>
-            <span />
+            <span className="sr-only">Actions</span>
           </div>
 
-          <div className="divide-y divide-[var(--border-color)]">
+          <div className="divide-y divide-(--border-subtle)">
             {params.map((param) => (
               <div
                 key={param.id}
-                className="grid grid-cols-[36px_1fr_1fr_40px] items-center gap-2 px-3 py-1.5"
+                className={`group grid grid-cols-[28px_minmax(0,1fr)_minmax(0,1fr)_56px] items-center gap-2 px-1.5 py-1 transition-colors hover:bg-(--bg-hover) ${
+                  !param.enabled ? 'opacity-55' : ''
+                }`}
               >
                 <div className="flex items-center justify-center">
                   <input
@@ -121,37 +139,45 @@ export function QueryEditor({ params, onChange }: QueryEditorProps) {
                     checked={param.enabled}
                     onChange={() => handleToggle(param.id)}
                     aria-label={`Enable parameter ${param.key || 'unnamed'}`}
-                    className="size-3.5 rounded border-[var(--border-color)] text-[var(--accent)] focus:ring-[var(--accent)]"
+                    className="size-3.5 rounded-sm border-(--border-color) accent-(--accent)"
                   />
                 </div>
-                <div>
-                  <input
-                    type="text"
-                    value={param.key}
-                    onChange={(e) =>
-                      handleUpdate(param.id, 'key', e.target.value)
-                    }
-                    placeholder="Key (e.g. limit)"
-                    className="w-full text-xs font-mono bg-transparent text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none"
-                  />
-                </div>
-                <div>
-                  <input
-                    type="text"
-                    value={param.value}
-                    onChange={(e) =>
-                      handleUpdate(param.id, 'value', e.target.value)
-                    }
-                    placeholder="Value (e.g. 20)"
-                    className="w-full text-xs font-mono bg-transparent text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none"
-                  />
-                </div>
-                <div className="flex justify-end">
+                <input
+                  type="text"
+                  aria-label={`Parameter key ${param.key || 'unnamed'}`}
+                  value={param.key}
+                  onChange={(e) =>
+                    handleUpdate(param.id, 'key', e.target.value)
+                  }
+                  placeholder="key"
+                  className="h-7 w-full bg-transparent px-1 font-mono text-xs text-(--text-primary) placeholder:text-(--text-muted) outline-none focus:bg-(--bg-surface-raised) rounded-sm"
+                />
+                <input
+                  type="text"
+                  aria-label={`Parameter value for ${param.key || 'unnamed'}`}
+                  value={param.value}
+                  onChange={(e) =>
+                    handleUpdate(param.id, 'value', e.target.value)
+                  }
+                  placeholder="value"
+                  className="h-7 w-full bg-transparent px-1 font-mono text-xs text-(--text-primary) placeholder:text-(--text-muted) outline-none focus:bg-(--bg-surface-raised) rounded-sm"
+                />
+                <div className="flex items-center justify-end gap-0.5">
+                  <button
+                    type="button"
+                    onClick={() => handleDuplicate(param)}
+                    className="rounded-sm p-1 text-(--text-muted) opacity-60 transition-opacity hover:bg-(--bg-surface-raised) hover:text-(--text-primary) group-hover:opacity-100 focus-visible:opacity-100"
+                    aria-label={`Duplicate parameter ${param.key || 'unnamed'}`}
+                    title="Duplicate row"
+                  >
+                    <CopyPlus className="size-3.5" />
+                  </button>
                   <button
                     type="button"
                     onClick={() => handleDelete(param.id)}
-                    className="text-[var(--text-muted)] hover:text-red-500 p-1 transition-colors"
-                    aria-label="Delete parameter"
+                    className="rounded-sm p-1 text-(--text-muted) opacity-60 transition-opacity hover:bg-(--danger-surface) hover:text-(--danger) group-hover:opacity-100 focus-visible:opacity-100"
+                    aria-label={`Delete parameter ${param.key || 'unnamed'}`}
+                    title="Delete row"
                   >
                     <Trash2 className="size-3.5" />
                   </button>
@@ -162,28 +188,25 @@ export function QueryEditor({ params, onChange }: QueryEditorProps) {
         </div>
       )}
 
-      {/* Compiled query string preview */}
       {queryString && (
-        <div className="flex items-center justify-between px-3 py-2 bg-[var(--bg-surface-raised)] border border-[var(--border-color)] rounded-md font-mono text-[11px] text-[var(--text-secondary)]">
-          <span className="truncate mr-2 font-mono">
-            <span className="text-[var(--text-muted)] select-none">
-              Compiled:{' '}
-            </span>
+        <div className="flex items-center justify-between gap-2 border-t border-(--border-subtle) pt-2 font-mono text-[11px] text-(--text-secondary)">
+          <span className="truncate">
+            <span className="select-none text-(--text-muted)">Query: </span>
             {queryString}
           </span>
           <Button
             type="button"
             variant="ghost"
             size="xs"
-            onClick={copyQueryString}
-            className="shrink-0 text-[10px]"
+            onClick={() => void copyQueryString()}
+            className="h-6 shrink-0 px-2 text-[10.5px]"
           >
             {copied ? (
-              <Check className="size-3 text-emerald-500" />
+              <Check className="size-3 text-(--success)" />
             ) : (
               <Copy className="size-3" />
             )}
-            {copied ? 'Copied' : 'Copy'}
+            <span>{copied ? 'Copied' : 'Copy'}</span>
           </Button>
         </div>
       )}

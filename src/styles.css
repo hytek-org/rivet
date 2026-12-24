@@ -45,16 +45,14 @@
     "IBM Plex Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 
   /* Shape and elevation */
-  --radius-control: 0.625rem;
-  --radius-panel: 0.875rem;
-  --radius-dialog: 1.125rem;
-  --shadow-soft: 0 1px 2px rgb(16 24 40 / 0.04), 0 4px 16px rgb(16 24 40 / 0.035);
-  --shadow-panel:
-    0 1px 2px rgb(16 24 40 / 0.035),
-    0 12px 32px -20px rgb(16 24 40 / 0.18);
+  --radius-control: 0.5rem;
+  --radius-panel: 0.75rem;
+  --radius-dialog: 1rem;
+  --shadow-soft: 0 1px 2px rgb(16 24 40 / 0.04);
+  --shadow-panel: 0 1px 2px rgb(16 24 40 / 0.04), 0 16px 36px -24px rgb(16 24 40 / 0.18);
   --shadow-popover:
-    0 8px 24px -8px rgb(16 24 40 / 0.16),
-    0 24px 56px -28px rgb(16 24 40 / 0.22);
+    0 8px 24px -8px rgb(16 24 40 / 0.14),
+    0 20px 44px -24px rgb(16 24 40 / 0.2);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -70,101 +68,115 @@ html[data-theme="light"] {
   --bg-surface-raised: #f0f1ef;
   --bg-muted: #e8eae8;
   --bg-overlay: rgb(23 25 29 / 0.48);
-  --bg-hover: #f5f7f9;
+  --bg-hover: #f3f5f7;
 
   --text-primary: #17191d;
   --text-secondary: #4b525d;
-  --text-muted: #6b7380;
+  --text-muted: #656d78;
   --text-inverse: #ffffff;
 
-  --accent: #4776a8;
-  --accent-hover: #3b648f;
-  --accent-active: #315579;
+  --accent: #3f6f9f;
+  --accent-hover: #335c86;
+  --accent-active: #284b6e;
   --accent-foreground: #ffffff;
-  --focus-ring: #4776a8;
+  --focus-ring: #3f6f9f;
 
-  --border-color: #d8dbdf;
-  --border-subtle: #e7e9ec;
-  --border-strong: #c4c9d0;
+  --border-color: #d8dce1;
+  --border-subtle: #e6e9ec;
+  --border-strong: #bcc3cc;
 
-  --success: #16834a;
+  --success: #157f47;
   --success-surface: #e9f6ee;
-  --warning: #a65e08;
+  --warning: #9e5908;
   --warning-surface: #fff5e5;
-  --danger: #c93636;
+  --danger: #c43333;
   --danger-surface: #fff0ef;
   --info: #256da8;
   --info-surface: #edf5fc;
 
   /* HTTP method colors */
-  --method-get: #16834a;
+  --method-get: #157f47;
   --method-post: #2563a8;
-  --method-put: #b85a16;
-  --method-patch: #8050b5;
-  --method-delete: #c93636;
+  --method-put: #b35614;
+  --method-patch: #7749aa;
+  --method-delete: #c43333;
 
   /* HTTP status colors */
-  --status-2xx: #16834a;
+  --status-2xx: #157f47;
   --status-3xx: #1676a8;
-  --status-4xx: #a65e08;
-  --status-5xx: #c93636;
+  --status-4xx: #9e5908;
+  --status-5xx: #c43333;
 
-  --selection-bg: rgb(71 118 168 / 0.2);
-  --scrollbar-thumb: #c6cbd2;
-  --scrollbar-thumb-hover: #aab2bd;
+  /* JSON syntax tokens */
+  --json-key: #2f5e8a;
+  --json-string: #9a5410;
+  --json-number: #157f47;
+  --json-boolean: #7749aa;
+  --json-null: #656d78;
+
+  --selection-bg: rgb(63 111 159 / 0.18);
+  --scrollbar-thumb: #c4cad2;
+  --scrollbar-thumb-hover: #a5aeb9;
 }
 
 .dark,
 html[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg-app: #111317;
-  --bg-surface: #17191d;
-  --bg-surface-raised: #1e2228;
-  --bg-muted: #242931;
+  --bg-app: #101216;
+  --bg-surface: #16191e;
+  --bg-surface-raised: #1d2128;
+  --bg-muted: #242932;
   --bg-overlay: rgb(0 0 0 / 0.68);
-  --bg-hover: #202630;
+  --bg-hover: #20252e;
 
-  --text-primary: #f0f2f5;
-  --text-secondary: #a4adb8;
-  --text-muted: #858e9a;
-  --text-inverse: #17191d;
+  --text-primary: #eef1f4;
+  --text-secondary: #a4aeb9;
+  --text-muted: #7f8895;
+  --text-inverse: #14171c;
 
-  --accent: #79a5d4;
-  --accent-hover: #91b7df;
-  --accent-active: #a9c8e8;
-  --accent-foreground: #111923;
-  --focus-ring: #79a5d4;
+  --accent: #76a4d4;
+  --accent-hover: #8cb5e0;
+  --accent-active: #a6c7e8;
+  --accent-foreground: #0f1720;
+  --focus-ring: #76a4d4;
 
-  --border-color: #2a3039;
-  --border-subtle: #222831;
-  --border-strong: #3a424e;
+  --border-color: #292f38;
+  --border-subtle: #20262f;
+  --border-strong: #39424f;
 
-  --success: #4ac785;
+  --success: #47c482;
   --success-surface: rgb(34 197 94 / 0.12);
-  --warning: #f0b85d;
+  --warning: #ebb45b;
   --warning-surface: rgb(245 158 11 / 0.12);
-  --danger: #f07878;
+  --danger: #eb7676;
   --danger-surface: rgb(239 68 68 / 0.12);
-  --info: #78b9e8;
+  --info: #75b6e6;
   --info-surface: rgb(56 149 220 / 0.12);
 
   /* HTTP method colors */
-  --method-get: #4ac785;
-  --method-post: #79a5ef;
-  --method-put: #f0a263;
-  --method-patch: #bd91f0;
-  --method-delete: #f07878;
+  --method-get: #47c482;
+  --method-post: #76a4ed;
+  --method-put: #eb9f60;
+  --method-patch: #b88ceb;
+  --method-delete: #eb7676;
 
   /* HTTP status colors */
-  --status-2xx: #4ac785;
-  --status-3xx: #78b9e8;
-  --status-4xx: #f0b85d;
-  --status-5xx: #f07878;
+  --status-2xx: #47c482;
+  --status-3xx: #75b6e6;
+  --status-4xx: #ebb45b;
+  --status-5xx: #eb7676;
 
-  --selection-bg: rgb(121 165 212 / 0.28);
-  --scrollbar-thumb: #39414c;
-  --scrollbar-thumb-hover: #505b69;
+  /* JSON syntax tokens */
+  --json-key: #8ab6e3;
+  --json-string: #e7b272;
+  --json-number: #54cf8d;
+  --json-boolean: #c29af0;
+  --json-null: #8993a0;
+
+  --selection-bg: rgb(118 164 212 / 0.25);
+  --scrollbar-thumb: #38404b;
+  --scrollbar-thumb-hover: #4f5968;
 }
 
 /* Support both class-based and data-attribute theme switching. */
@@ -357,8 +369,6 @@ input[type="radio"] {
   accent-color: var(--accent);
 }
 
-input[type="checkbox"],
-input[type="radio"],
 progress {
   accent-color: var(--accent);
 }
@@ -380,7 +390,6 @@ hr {
 /* Scrollbars                                                                 */
 /* -------------------------------------------------------------------------- */
 
-/* Thin, quiet scrollbars. Custom WebKit styling is limited to scroll regions. */
 * {
   scrollbar-color: var(--scrollbar-thumb) transparent;
   scrollbar-width: thin;
@@ -415,6 +424,20 @@ textarea::-webkit-scrollbar-thumb:hover,
   background-clip: padding-box;
 }
 
+/* Studio canvas depth */
+.rivet-hero-stage {
+  background:
+    radial-gradient(
+      900px 420px at 78% 12%,
+      color-mix(in srgb, var(--accent) 11%, transparent),
+      transparent 65%
+    ),
+    radial-gradient(
+      600px 320px at 15% 0%,
+      color-mix(in srgb, var(--text-primary) 3.5%, transparent),
+      transparent 70%
+    );
+}
 /* -------------------------------------------------------------------------- */
 /* Reusable Rivet component primitives                                        */
 /* -------------------------------------------------------------------------- */
@@ -422,28 +445,28 @@ textarea::-webkit-scrollbar-thumb:hover,
 @layer components {
   .rivet-panel {
     border: 1px solid var(--border-color);
-    border-radius: 0.875rem;
+    border-radius: var(--radius-panel);
     background: var(--bg-surface);
     box-shadow: var(--shadow-soft);
   }
 
   .rivet-panel-raised {
     border: 1px solid var(--border-color);
-    border-radius: 0.875rem;
+    border-radius: var(--radius-panel);
     background: var(--bg-surface-raised);
   }
 
   .rivet-field {
     width: 100%;
-    min-height: 2.5rem;
+    min-height: 2.25rem;
     border: 1px solid var(--border-color);
-    border-radius: 0.625rem;
+    border-radius: var(--radius-control);
     background: var(--bg-surface);
     color: var(--text-primary);
     transition:
-      border-color 140ms ease,
-      box-shadow 140ms ease,
-      background-color 140ms ease;
+      border-color 130ms ease,
+      box-shadow 130ms ease,
+      background-color 130ms ease;
   }
 
   .rivet-field:hover:not(:disabled) {
@@ -453,14 +476,14 @@ textarea::-webkit-scrollbar-thumb:hover,
   .rivet-field:focus {
     border-color: var(--accent);
     outline: none;
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent);
   }
 
   .rivet-kicker {
     color: var(--text-muted);
     font-size: 0.6875rem;
-    font-weight: 650;
-    letter-spacing: 0.14em;
+    font-weight: 600;
+    letter-spacing: 0.12em;
     line-height: 1.25;
     text-transform: uppercase;
   }
@@ -471,7 +494,7 @@ textarea::-webkit-scrollbar-thumb:hover,
 
   .rivet-focus-ring:focus-visible {
     outline: 2px solid var(--focus-ring);
-    outline-offset: 3px;
+    outline-offset: 2px;
   }
 }
 
@@ -542,4 +565,457 @@ textarea::-webkit-scrollbar-thumb:hover,
     box-shadow: none !important;
     break-inside: avoid;
   }
+}
+
+/* JSON viewer precision tokens */
+.rivet-json-guide {
+  border-left: 1px solid color-mix(in srgb, var(--border-color) 72%, transparent);
+}
+
+.rivet-json-match {
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--warning) 26%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warning) 55%, transparent);
+  color: var(--text-primary);
+}
+
+.rivet-json-match-active {
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  color: var(--text-primary);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Rivet marketing homepage — ambient canvas, editorial layout, native motion  */
+/* -------------------------------------------------------------------------- */
+
+.rivet-home {
+  --home-line: color-mix(in srgb, var(--border-color) 78%, transparent);
+  --home-panel: color-mix(in srgb, var(--bg-surface) 94%, transparent);
+  --home-panel-strong: color-mix(in srgb, var(--bg-surface-raised) 90%, transparent);
+  --home-blue: #83add8;
+  --home-blue-strong: #a4c7eb;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: var(--bg-app);
+}
+
+.rivet-home-container {
+  position: relative;
+  width: min(100% - 2.5rem, 1360px);
+  margin-inline: auto;
+}
+
+.rivet-home-hero {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--home-line);
+  background: var(--bg-app);
+}
+
+.rivet-home-hero::after {
+  position: absolute;
+  z-index: 0;
+  inset: auto 0 0;
+  height: 20%;
+  content: '';
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, var(--bg-app));
+}
+
+.rivet-network-canvas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(180deg, #000 0%, #000 78%, transparent 100%);
+}
+
+.rivet-network-canvas canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.rivet-home-hero-canvas { opacity: 1; }
+.rivet-home-hero-glow {
+  display: none;
+}
+.rivet-home-hero-glow-a { top: 5%; right: 18%; background: #5896d2; }
+.rivet-home-hero-glow-b { right: -10%; bottom: 5%; width: 25rem; background: #347cba; opacity: 0.09; }
+
+.rivet-home-hero-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(2.5rem, 4.5vw, 4.5rem);
+  padding-block: clamp(3.5rem, 6vw, 5.5rem);
+}
+
+.rivet-home-hero-copy { position: relative; z-index: 2; max-width: 590px; }
+.rivet-home-eyebrow,
+.rivet-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--text-muted);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+.rivet-home-eyebrow { padding: 0.52rem 0.7rem; border: 1px solid var(--home-line); border-radius: 999px; background: color-mix(in srgb, var(--bg-surface) 58%, transparent); backdrop-filter: blur(12px); }
+.rivet-home-eyebrow-signal { display: inline-flex; width: 7px; height: 7px; align-items: center; justify-content: center; border-radius: 50%; background: color-mix(in srgb, var(--success) 20%, transparent); }
+.rivet-home-eyebrow-signal span { width: 4px; height: 4px; border-radius: 50%; background: var(--success); box-shadow: 0 0 11px color-mix(in srgb, var(--success) 72%, transparent); }
+.rivet-home-eyebrow-divider { width: 1px; height: 11px; background: var(--border-strong); }
+.rivet-home-title {
+  max-width: 560px;
+  margin: 1.25rem 0 0;
+  color: var(--text-primary);
+  font-size: clamp(2.65rem, 4.4vw, 3.85rem);
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+.rivet-home-title span,
+.rivet-section-title span,
+.rivet-home-final-content h2 span {
+  color: transparent;
+  background: linear-gradient(112deg, #8bb5df 8%, #c0d9f2 58%, #79a4d0 96%);
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+.rivet-home-lede { max-width: 500px; margin-top: 1.6rem; color: var(--text-secondary); font-size: clamp(0.95rem, 1.2vw, 1.08rem); line-height: 1.85; }
+.rivet-home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.35rem; margin-top: 2rem; }
+.rivet-home-primary-button { min-height: 2.85rem; box-shadow: 0 8px 26px -15px color-mix(in srgb, var(--accent) 85%, transparent); }
+.rivet-home-primary-button:hover { transform: translateY(-1px); box-shadow: 0 12px 32px -16px color-mix(in srgb, var(--accent) 90%, transparent); }
+.rivet-home-secondary-action,
+.rivet-home-text-link { display: inline-flex; min-height: 2.5rem; align-items: center; gap: 0.55rem; color: var(--text-secondary); font-size: 0.8rem; font-weight: 600; transition: color 160ms ease, gap 160ms ease; }
+.rivet-home-secondary-action:hover,
+.rivet-home-text-link:hover { gap: 0.75rem; color: var(--text-primary); }
+.rivet-home-secondary-action svg,
+.rivet-home-text-link svg { color: var(--accent); }
+.rivet-home-proofline { display: flex; flex-wrap: wrap; align-items: center; gap: 0.72rem; margin-top: 2.6rem; color: var(--text-muted); font-size: 0.68rem; }
+.rivet-home-proofline span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.rivet-home-proofline svg { color: var(--accent); }
+.rivet-home-proofline i { width: 3px; height: 3px; border-radius: 50%; background: var(--border-strong); }
+.rivet-home-hero-index { display: flex; align-items: center; gap: 0.65rem; margin-top: 3.8rem; color: var(--text-muted); font-family: var(--font-mono); font-size: 0.56rem; letter-spacing: 0.1em; }
+.rivet-home-hero-index > span:first-child { color: var(--accent); }
+.rivet-home-index-line { width: 36px; height: 1px; background: var(--border-strong); }
+
+.rivet-home-hero-product { position: relative; z-index: 1; min-width: 0; }
+.rivet-home-product-frame {
+  position: relative;
+  padding: 0.5rem;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--border-strong) 80%, var(--accent));
+  border-radius: 0.875rem;
+  background: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+  backdrop-filter: blur(18px);
+  box-shadow:
+    0 32px 80px -36px rgb(0 0 0 / 0.55),
+    0 1px 0 rgb(255 255 255 / 0.05) inset;
+}
+.rivet-home-product-frame-top { display: flex; height: 2.3rem; align-items: center; justify-content: space-between; gap: 1rem; padding-inline: 0.75rem; }
+.rivet-home-window-controls { display: flex; flex-shrink: 0; gap: 5px; }
+.rivet-home-window-controls span { width: 6px; height: 6px; border-radius: 50%; background: color-mix(in srgb, var(--text-muted) 36%, transparent); }
+.rivet-home-window-controls span:first-child { background: #d8756d; }
+.rivet-home-window-controls span:nth-child(2) { background: #d5ad66; }
+.rivet-home-window-controls span:nth-child(3) { background: #75b58e; }
+.rivet-home-product-breadcrumb { flex: 1; color: var(--text-muted); font-family: var(--font-mono); font-size: 0.61rem; }
+.rivet-home-product-breadcrumb span { padding-inline: 0.35rem; color: var(--border-strong); }
+.rivet-home-product-live { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--text-muted); font-size: 0.53rem; font-weight: 700; letter-spacing: 0.11em; white-space: nowrap; }
+.rivet-home-product-live i { width: 5px; height: 5px; border-radius: 50%; background: var(--success); box-shadow: 0 0 10px color-mix(in srgb, var(--success) 70%, transparent); }
+.rivet-home-product-frame > section { border-radius: 0.72rem; }
+.rivet-home-product-caption { display: flex; justify-content: space-between; gap: 1rem; padding: 0.75rem 0.55rem 0.25rem; color: var(--text-muted); font-family: var(--font-mono); font-size: 0.52rem; letter-spacing: 0.08em; }
+.rivet-home-product-caption span:last-child { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--text-secondary); letter-spacing: 0; }
+.rivet-home-product-orbit { display: none; }
+.rivet-home-float-note { position: absolute; z-index: 4; display: flex; align-items: center; gap: 0.6rem; padding: 0.66rem 0.85rem; border: 1px solid var(--home-line); border-radius: 0.7rem; background: color-mix(in srgb, var(--bg-surface) 86%, transparent); box-shadow: 0 16px 45px -25px rgb(0 0 0 / 0.72); backdrop-filter: blur(16px); animation: rivet-note-float 6s ease-in-out infinite; }
+.rivet-home-float-note-top { top: 12%; right: -4.5rem; }
+.rivet-home-float-note-bottom { bottom: 8%; left: -3.4rem; animation-delay: -2.8s; }
+.rivet-home-float-icon { display: grid; width: 1.9rem; height: 1.9rem; place-items: center; border-radius: 0.55rem; background: color-mix(in srgb, var(--accent) 13%, transparent); color: var(--accent); }
+.rivet-home-float-icon.is-green { background: color-mix(in srgb, var(--success) 13%, transparent); color: var(--success); }
+.rivet-home-float-note strong,.rivet-home-float-note small { display: block; white-space: nowrap; }
+.rivet-home-float-note strong { color: var(--text-primary); font-size: 0.66rem; font-weight: 650; }
+.rivet-home-float-note small { margin-top: 0.1rem; color: var(--text-muted); font-size: 0.55rem; }
+.rivet-home-scroll-cue { display: flex; align-items: center; gap: 0.65rem; padding-bottom: 1.15rem; color: var(--text-muted); font-family: var(--font-mono); font-size: 0.55rem; letter-spacing: 0.15em; }
+.rivet-home-scroll-cue span { width: 1.5rem; height: 1px; background: var(--accent); }
+
+.rivet-home-signal-strip { display: grid; min-height: 5.6rem; grid-template-columns: 1.3fr repeat(3, 1fr); align-items: center; gap: 1rem; border-bottom: 1px solid var(--home-line); }
+.rivet-home-signal-lead { display: inline-flex; align-items: center; gap: 0.6rem; color: var(--text-muted); font-size: 0.58rem; font-weight: 700; letter-spacing: 0.12em; }
+.rivet-home-small-pulse { width: 6px; height: 6px; border-radius: 50%; background: var(--success); box-shadow: 0 0 12px color-mix(in srgb, var(--success) 70%, transparent); }
+.rivet-home-signal-item { display: flex; align-items: center; gap: 0.7rem; color: var(--text-secondary); font-size: 0.7rem; }
+.rivet-home-signal-item span { color: var(--accent); font-family: var(--font-mono); font-size: 0.6rem; }
+
+.rivet-section { position: relative; padding-block: clamp(5rem, 9vw, 8rem); border-bottom: 1px solid var(--home-line); }
+.rivet-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 3rem; margin-bottom: 3.5rem; }
+.rivet-eyebrow { margin-bottom: 1.1rem; }
+.rivet-eyebrow-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 60%, transparent); }
+.rivet-section-title { margin: 0; color: var(--text-primary); font-size: clamp(2.35rem, 4.5vw, 4.3rem); font-weight: 620; letter-spacing: -0.071em; line-height: 1.02; text-wrap: balance; }
+.rivet-section-title span { background-image: linear-gradient(110deg, color-mix(in srgb, var(--accent) 84%, white), color-mix(in srgb, var(--accent) 52%, var(--text-primary))); }
+.rivet-section-intro { max-width: 420px; margin: 0; color: var(--text-secondary); font-size: 0.92rem; line-height: 1.85; }
+
+.rivet-workflow-section { padding-top: clamp(5.5rem, 10vw, 9rem); }
+.rivet-flow-rail { position: relative; margin-block: 1.1rem 1.7rem; }
+.rivet-flow-line { position: absolute; inset: 0 0 auto; width: 100%; height: 3.45rem; overflow: visible; }
+.rivet-flow-track,.rivet-flow-progress,.rivet-flow-packet-path { fill: none; stroke-linecap: round; }
+.rivet-flow-track { stroke: var(--border-color); stroke-width: 1.3; }
+.rivet-flow-progress { stroke: var(--accent); stroke-width: 1.8; transition: d 500ms cubic-bezier(.2,.7,.2,1); }
+.rivet-flow-packet-path { stroke: color-mix(in srgb, var(--accent) 65%, transparent); stroke-width: 2.3; stroke-dasharray: 2 42; animation: rivet-packet-flow 3.2s linear infinite; }
+.rivet-flow-steps { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); }
+.rivet-flow-step { display: flex; width: 100%; min-width: 0; flex-direction: column; align-items: center; gap: 1rem; padding: 0 0.75rem; border: 0; background: transparent; text-align: center; cursor: pointer; }
+.rivet-flow-node { position: relative; display: grid; width: 3.45rem; height: 3.45rem; place-items: center; border: 1px solid var(--border-color); border-radius: 1rem; background: var(--bg-app); color: var(--text-muted); box-shadow: 0 0 0 7px var(--bg-app); transition: color 260ms ease, border-color 260ms ease, background 260ms ease, transform 260ms ease, box-shadow 260ms ease; }
+.rivet-flow-step:hover .rivet-flow-node { transform: translateY(-3px); border-color: var(--border-strong); color: var(--text-primary); }
+.rivet-flow-step.is-active .rivet-flow-node { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 65%, var(--border-color)); background: color-mix(in srgb, var(--accent) 13%, var(--bg-surface)); color: var(--accent); box-shadow: 0 0 0 7px var(--bg-app), 0 0 28px -9px color-mix(in srgb, var(--accent) 78%, transparent); }
+.rivet-flow-step.is-complete .rivet-flow-node { border-color: color-mix(in srgb, var(--success) 45%, var(--border-color)); color: var(--success); }
+.rivet-flow-step-meta { display: flex; align-items: center; justify-content: center; gap: 0.65rem; color: var(--text-muted); font-size: 0.72rem; font-weight: 600; }
+.rivet-flow-step-meta span:first-child { color: var(--accent); font-family: var(--font-mono); font-size: 0.62rem; }
+.rivet-flow-step.is-active .rivet-flow-step-meta span:last-child { color: var(--text-primary); }
+.rivet-flow-detail { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: center; gap: clamp(2rem, 6vw, 6rem); padding: clamp(1.5rem, 4vw, 3.2rem); overflow: hidden; border: 1px solid var(--home-line); border-radius: 1rem; background: linear-gradient(130deg, color-mix(in srgb, var(--bg-surface) 82%, transparent), color-mix(in srgb, var(--bg-surface-raised) 64%, transparent)); box-shadow: 0 28px 75px -56px rgb(0 0 0 / 0.8); }
+.rivet-flow-detail-copy .rivet-eyebrow { display: flex; align-items: center; gap: 0.65rem; }
+.rivet-flow-live-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--success); box-shadow: 0 0 10px color-mix(in srgb, var(--success) 65%, transparent); }
+.rivet-flow-detail-copy h3 { margin: 1rem 0 0; color: var(--text-primary); font-size: clamp(1.55rem, 2.5vw, 2.3rem); font-weight: 620; letter-spacing: -0.055em; }
+.rivet-flow-detail-copy > p:not(.rivet-eyebrow) { max-width: 440px; margin-top: 0.85rem; color: var(--text-secondary); font-size: 0.86rem; line-height: 1.8; }
+.rivet-flow-pagination { display: flex; gap: 0.42rem; margin-top: 2rem; }
+.rivet-flow-pagination button { width: 1.8rem; height: 3px; padding: 0; border: 0; border-radius: 10px; background: var(--border-strong); transition: width 250ms ease, background 250ms ease; cursor: pointer; }
+.rivet-flow-pagination button[aria-pressed="true"] { width: 3rem; background: var(--accent); }
+.rivet-flow-visual { position: relative; min-width: 0; padding: 1.1rem 1.2rem 0.85rem; overflow: hidden; border: 1px solid color-mix(in srgb, var(--border-strong) 66%, transparent); border-radius: 0.75rem; background: color-mix(in srgb, var(--bg-app) 92%, #0c1118); box-shadow: 0 24px 65px -45px rgb(0 0 0 / 0.8), 0 1px 0 rgb(255 255 255 / 0.025) inset; }
+.rivet-flow-visual-top,.rivet-flow-visual-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.7rem; color: var(--text-muted); font-family: var(--font-mono); font-size: 0.53rem; letter-spacing: 0.08em; }
+.rivet-flow-visual-top > span:first-child { display: inline-flex; align-items: center; gap: 0.5rem; }
+.rivet-window-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 60%, transparent); }
+.rivet-flow-visual-state { color: var(--success); }
+.rivet-flow-visual-main { display: flex; min-height: 9.5rem; align-items: center; gap: 1.1rem; padding-block: 1.5rem; }
+.rivet-flow-visual-icon { display: grid; width: 3.1rem; height: 3.1rem; flex-shrink: 0; place-items: center; border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border-color)); border-radius: 0.8rem; background: color-mix(in srgb, var(--accent) 10%, var(--bg-surface)); color: var(--accent); }
+.rivet-flow-visual-content { min-width: 0; flex: 1; }
+.rivet-flow-visual-label { display: block; margin-bottom: 0.5rem; color: var(--text-muted); font-size: 0.55rem; font-weight: 700; letter-spacing: 0.14em; }
+.rivet-flow-visual-content code { display: block; overflow: hidden; color: var(--text-primary); font-size: clamp(0.65rem, 1vw, 0.78rem); text-overflow: ellipsis; white-space: nowrap; animation: rivet-flow-content-in 420ms ease both; }
+.rivet-flow-visual-arrow { display: grid; width: 2rem; height: 2rem; flex-shrink: 0; place-items: center; border: 1px solid var(--border-color); border-radius: 50%; color: var(--text-muted); }
+.rivet-flow-visual-footer { justify-content: flex-start; gap: 1.1rem; padding-top: 0.8rem; border-top: 1px solid var(--home-line); letter-spacing: 0; }
+.rivet-flow-visual-footer span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.rivet-flow-visual-footer svg { color: var(--accent); }
+.rivet-flow-visual-beam { position: absolute; top: 0; left: -35%; width: 25%; height: 1px; background: linear-gradient(90deg, transparent, #9dc6ef, transparent); box-shadow: 0 0 16px 3px color-mix(in srgb, var(--accent) 50%, transparent); animation: rivet-beam-sweep 5s ease-in-out infinite; }
+
+.rivet-home-capabilities { border-bottom: 1px solid var(--home-line); }
+.rivet-home-capability-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); border-top: 1px solid var(--home-line); border-bottom: 1px solid var(--home-line); }
+.rivet-home-capability { position: relative; min-height: 15rem; padding: 1.6rem 2rem 1.8rem 0; }
+.rivet-home-capability + .rivet-home-capability { padding-left: 2rem; border-left: 1px solid var(--home-line); }
+.rivet-home-capability-top { display: flex; align-items: center; justify-content: space-between; color: var(--accent); }
+.rivet-home-capability-top span { color: var(--text-muted); font-family: var(--font-mono); font-size: 0.62rem; }
+.rivet-home-capability h3 { margin: 2.8rem 0 0; color: var(--text-primary); font-size: 1.12rem; font-weight: 620; letter-spacing: -0.035em; }
+.rivet-home-capability p { max-width: 340px; margin-top: 0.7rem; color: var(--text-secondary); font-size: 0.8rem; line-height: 1.8; }
+.rivet-home-capability-rule { position: absolute; right: 2rem; bottom: 0; left: 0; height: 1px; transform: scaleX(0); transform-origin: left; background: var(--accent); transition: transform 350ms ease; }
+.rivet-home-capability:hover .rivet-home-capability-rule { transform: scaleX(1); }
+
+.rivet-home-explore-section { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); align-items: center; gap: clamp(3rem, 8vw, 8rem); }
+.rivet-home-explore-copy .rivet-section-intro { margin-top: 1.4rem; }
+.rivet-home-inline-facts { display: grid; gap: 0.65rem; margin: 1.65rem 0 1.9rem; color: var(--text-secondary); font-size: 0.74rem; }
+.rivet-home-inline-facts span { display: inline-flex; align-items: center; gap: 0.55rem; }
+.rivet-home-inline-facts svg { color: var(--success); }
+.rivet-home-catalogue-visual { padding: 1.15rem; border: 1px solid var(--home-line); border-radius: 1rem; background: linear-gradient(145deg, var(--home-panel), color-mix(in srgb, var(--bg-surface-raised) 76%, transparent)); box-shadow: 0 30px 85px -58px rgb(0 0 0 / 0.8); }
+.rivet-home-catalogue-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.2rem 0.15rem 1rem; border-bottom: 1px solid var(--home-line); }
+.rivet-home-catalogue-top > div { display: flex; align-items: center; gap: 0.65rem; }
+.rivet-home-catalogue-mark { display: grid; width: 2rem; height: 2rem; place-items: center; border: 1px solid var(--border-color); border-radius: 0.6rem; color: var(--accent); }
+.rivet-home-catalogue-top strong,.rivet-home-catalogue-top small { display: block; }
+.rivet-home-catalogue-top strong { color: var(--text-primary); font-size: 0.65rem; letter-spacing: 0.08em; }
+.rivet-home-catalogue-top small { margin-top: 0.1rem; color: var(--text-muted); font-family: var(--font-mono); font-size: 0.52rem; }
+.rivet-home-catalogue-count { color: var(--text-muted); font-family: var(--font-mono); font-size: 0.56rem; }
+.rivet-home-catalogue-search { display: flex; height: 2.55rem; align-items: center; gap: 0.6rem; margin-block: 0.95rem; padding-inline: 0.75rem; border: 1px solid var(--border-color); border-radius: 0.45rem; background: var(--bg-app); color: var(--text-muted); font-size: 0.67rem; }
+.rivet-home-catalogue-search kbd { margin-left: auto; padding: 0.13rem 0.35rem; border: 1px solid var(--border-color); border-radius: 0.25rem; font-family: var(--font-mono); font-size: 0.55rem; }
+.rivet-home-catalogue-list { border-top: 1px solid var(--home-line); }
+.rivet-home-catalogue-row { display: flex; min-width: 0; align-items: center; gap: 0.9rem; padding: 0.95rem 0.2rem; border-bottom: 1px solid var(--home-line); transition: padding 180ms ease, background 180ms ease; }
+.rivet-home-catalogue-row:hover { padding-inline: 0.55rem; background: color-mix(in srgb, var(--accent) 5%, transparent); }
+.rivet-home-catalogue-endpoint { min-width: 0; flex: 1; }
+.rivet-home-catalogue-endpoint strong,.rivet-home-catalogue-endpoint small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rivet-home-catalogue-endpoint strong { color: var(--text-primary); font-size: 0.72rem; font-weight: 600; }
+.rivet-home-catalogue-endpoint small { margin-top: 0.17rem; color: var(--text-muted); font-family: var(--font-mono); font-size: 0.58rem; }
+.rivet-home-catalogue-row > svg { color: var(--text-muted); transition: transform 180ms ease, color 180ms ease; }
+.rivet-home-catalogue-row:hover > svg { transform: translate(2px, -2px); color: var(--accent); }
+.rivet-home-catalogue-bottom { display: flex; justify-content: space-between; gap: 0.8rem; padding: 0.85rem 0.2rem 0.05rem; color: var(--text-muted); font-size: 0.56rem; }
+.rivet-home-catalogue-bottom span:first-child { display: inline-flex; align-items: center; gap: 0.4rem; }
+.rivet-home-catalogue-bottom i { width: 5px; height: 5px; border-radius: 50%; background: var(--success); }
+
+.rivet-home-local-section { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); align-items: center; gap: clamp(3rem, 8vw, 8rem); isolation: isolate; }
+.rivet-home-local-canvas { z-index: -1; opacity: 0.36; mask-image: linear-gradient(90deg, transparent 2%, #000 45%, #000 100%); }
+.rivet-home-local-copy { position: relative; z-index: 1; }
+.rivet-home-local-copy .rivet-section-intro { margin-top: 1.4rem; }
+.rivet-home-privacy-points { display: grid; gap: 1rem; margin-top: 2rem; }
+.rivet-home-privacy-points > div { display: flex; align-items: flex-start; gap: 0.8rem; }
+.rivet-home-privacy-points > div > svg { flex-shrink: 0; margin-top: 0.1rem; color: var(--accent); }
+.rivet-home-privacy-points strong,.rivet-home-privacy-points small { display: block; }
+.rivet-home-privacy-points strong { color: var(--text-primary); font-size: 0.75rem; font-weight: 650; }
+.rivet-home-privacy-points small { margin-top: 0.22rem; color: var(--text-muted); font-size: 0.68rem; line-height: 1.6; }
+.rivet-home-local-copy > .rivet-home-text-link { margin-top: 1.4rem; color: var(--accent); }
+.rivet-home-boundary-visual { position: relative; padding: 1.25rem; border: 1px solid var(--home-line); border-radius: 1rem; background: linear-gradient(145deg, color-mix(in srgb, var(--bg-surface) 88%, transparent), color-mix(in srgb, var(--bg-surface-raised) 75%, transparent)); box-shadow: 0 30px 85px -58px rgb(0 0 0 / 0.8); }
+.rivet-home-boundary-top,.rivet-home-boundary-bottom { display: flex; align-items: center; justify-content: space-between; gap: 1rem; color: var(--text-muted); font-family: var(--font-mono); font-size: 0.55rem; letter-spacing: 0.09em; }
+.rivet-home-boundary-live { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--success); }
+.rivet-home-boundary-live i { width: 5px; height: 5px; border-radius: 50%; background: var(--success); box-shadow: 0 0 8px var(--success); }
+.rivet-home-boundary-flow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(5rem, 0.7fr) minmax(0, 1fr); align-items: center; gap: 0.4rem; min-height: 13rem; }
+.rivet-home-boundary-node { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.rivet-home-boundary-node > div { display: grid; width: 4rem; height: 4rem; place-items: center; border: 1px solid var(--border-color); border-radius: 1rem; background: var(--bg-app); color: var(--accent); box-shadow: 0 10px 35px -25px color-mix(in srgb, var(--accent) 80%, transparent); }
+.rivet-home-boundary-node.is-api > div { color: var(--success); }
+.rivet-home-boundary-node strong { margin-top: 0.85rem; color: var(--text-primary); font-size: 0.73rem; }
+.rivet-home-boundary-node small { margin-top: 0.2rem; color: var(--text-muted); font-size: 0.59rem; }
+.rivet-home-boundary-connector { position: relative; height: 1px; background: linear-gradient(90deg, var(--accent), var(--border-strong), var(--success)); }
+.rivet-home-boundary-connector-label { position: absolute; top: 0.8rem; left: 50%; color: var(--text-muted); font-family: var(--font-mono); font-size: 0.5rem; transform: translateX(-50%); white-space: nowrap; }
+.rivet-home-boundary-packet { position: absolute; top: -2px; left: 0; width: 5px; height: 5px; border-radius: 50%; background: #c2ddf8; box-shadow: 0 0 12px 3px color-mix(in srgb, var(--accent) 65%, transparent); animation: rivet-packet-travel 2.8s ease-in-out infinite; }
+.rivet-home-boundary-bottom { padding-top: 0.85rem; border-top: 1px solid var(--home-line); letter-spacing: 0; }
+.rivet-home-boundary-bottom span:first-child { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--text-secondary); }
+.rivet-home-boundary-bottom svg { color: var(--accent); }
+
+.rivet-home-specs { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); align-items: start; gap: clamp(3rem, 8vw, 8rem); }
+.rivet-home-specs-content { border-top: 1px solid var(--home-line); }
+.rivet-home-specs-list > div { display: grid; grid-template-columns: minmax(8rem, 0.7fr) minmax(0, 1.3fr); gap: 1rem; padding: 0.9rem 0.3rem; border-bottom: 1px solid var(--home-line); }
+.rivet-home-specs-list span { color: var(--text-muted); font-family: var(--font-mono); font-size: 0.62rem; }
+.rivet-home-specs-list strong { color: var(--text-primary); font-size: 0.72rem; font-weight: 550; }
+.rivet-home-docs-link-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 1.15rem; }
+.rivet-home-docs-link-row > span { display: inline-flex; align-items: center; gap: 0.55rem; color: var(--text-muted); font-size: 0.68rem; }
+.rivet-home-docs-link-row > span svg { color: var(--accent); }
+
+.rivet-home-open-source { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 1.6rem; padding: 2rem 0; border-top: 1px solid var(--home-line); border-bottom: 1px solid var(--home-line); }
+.rivet-home-open-source-symbol { display: grid; width: 3rem; height: 3rem; place-items: center; border: 1px solid var(--border-color); border-radius: 0.8rem; background: var(--bg-surface); color: var(--accent); }
+.rivet-home-open-source-copy .rivet-eyebrow { margin-bottom: 0.45rem; }
+.rivet-home-open-source-copy h2 { margin: 0; color: var(--text-primary); font-size: 1.1rem; font-weight: 620; letter-spacing: -0.035em; }
+.rivet-home-open-source-copy p:last-child { max-width: 700px; margin: 0.4rem 0 0; color: var(--text-secondary); font-size: 0.75rem; line-height: 1.7; }
+.rivet-home-open-source-actions { display: grid; gap: 0.3rem; }
+.rivet-home-open-source-actions .rivet-home-text-link { min-height: 1.9rem; font-size: 0.69rem; }
+
+.rivet-home-final-cta { position: relative; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); align-items: center; gap: clamp(2rem, 5vw, 4rem); margin-block: clamp(4rem, 8vw, 6.5rem); padding: clamp(2rem, 5vw, 3.5rem); overflow: hidden; border: 1px solid var(--border-color); border-radius: 1rem; background: var(--bg-surface); }
+.rivet-home-final-content { position: relative; z-index: 1; max-width: 560px; }
+.rivet-home-final-content h2 { margin: 0; color: var(--text-primary); font-size: clamp(2.1rem, 4vw, 3.4rem); font-weight: 640; letter-spacing: -0.055em; line-height: 1.04; }
+.rivet-home-final-content > p:not(.rivet-eyebrow) { margin-top: 0.9rem; color: var(--text-secondary); font-size: 0.9rem; line-height: 1.75; }
+.rivet-home-final-panel { position: relative; z-index: 1; overflow: hidden; border: 1px solid var(--border-color); border-radius: 0.75rem; background: var(--bg-surface-raised); }
+
+@keyframes rivet-product-float { 0%,100% { transform: rotateY(-4deg) rotateX(1.5deg) translateY(0); } 50% { transform: rotateY(-2deg) rotateX(0.5deg) translateY(-8px); } }
+@keyframes rivet-orbit { to { transform: rotate(345deg); } }
+@keyframes rivet-note-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes rivet-packet-flow { to { stroke-dashoffset: -176; } }
+@keyframes rivet-flow-content-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes rivet-beam-sweep { 0%, 100% { left: -35%; opacity: 0; } 12%, 78% { opacity: 1; } 55% { left: 112%; } }
+@keyframes rivet-packet-travel { 0%, 100% { left: 0; opacity: 0; } 12%, 86% { opacity: 1; } 92% { left: calc(100% - 5px); opacity: 0; } }
+
+@media (max-width: 1080px) {
+  .rivet-home-hero-grid { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 2.25rem; }
+  .rivet-home-title { font-size: clamp(3.1rem, 6.4vw, 5rem); }
+  .rivet-home-float-note-top { right: -1rem; }
+  .rivet-home-float-note-bottom { left: -1rem; }
+  .rivet-home-container { width: min(100% - 3rem, 1360px); }
+}
+
+@media (max-width: 800px) {
+  .rivet-home-hero { min-height: auto; }
+  .rivet-home-hero-grid { min-height: 0; grid-template-columns: 1fr; gap: 3.25rem; padding-block: 4.5rem 2.5rem; }
+  .rivet-home-hero-copy { max-width: 680px; }
+  .rivet-home-title { max-width: 640px; font-size: clamp(3.5rem, 10.5vw, 5.6rem); }
+  .rivet-home-hero-product { margin-inline: 0.5rem; }
+  .rivet-home-product-frame { transform: none; animation: none; }
+  .rivet-home-float-note-top { top: -1rem; right: 0; }
+  .rivet-home-float-note-bottom { bottom: -1rem; left: 0; }
+  .rivet-home-hero-index { margin-top: 2rem; }
+  .rivet-home-signal-strip { grid-template-columns: repeat(3, minmax(0,1fr)); padding-block: 1.25rem; }
+  .rivet-home-signal-lead { grid-column: 1 / -1; }
+  .rivet-section-heading { align-items: flex-start; flex-direction: column; gap: 1.3rem; margin-bottom: 2.6rem; }
+  .rivet-flow-detail { grid-template-columns: 1fr; gap: 2rem; }
+  .rivet-home-explore-section,.rivet-home-local-section,.rivet-home-specs { grid-template-columns: 1fr; gap: 2.8rem; }
+  .rivet-home-explore-copy,.rivet-home-local-copy,.rivet-home-specs-heading { max-width: 680px; }
+  .rivet-home-open-source { grid-template-columns: auto minmax(0,1fr); }
+  .rivet-home-open-source-actions { grid-column: 2; display: flex; flex-wrap: wrap; gap: 1.3rem; }
+}
+
+@media (max-width: 560px) {
+  .rivet-home-container { width: min(100% - 2rem, 1360px); }
+  .rivet-home-hero-grid { padding-block: 3.5rem 2rem; }
+  .rivet-home-eyebrow { font-size: 0.55rem; letter-spacing: 0.12em; }
+  .rivet-home-title { margin-top: 1.2rem; font-size: clamp(3rem, 15vw, 4.2rem); }
+  .rivet-home-lede { margin-top: 1.2rem; font-size: 0.9rem; }
+  .rivet-home-proofline { gap: 0.5rem; margin-top: 1.7rem; font-size: 0.6rem; }
+  .rivet-home-proofline span { gap: 0.3rem; }
+  .rivet-home-hero-product { margin-inline: 0; }
+  .rivet-home-product-frame { padding: 0.35rem; border-radius: 0.8rem; }
+  .rivet-home-product-frame-top { height: 1.9rem; padding-inline: 0.45rem; }
+  .rivet-home-product-live { font-size: 0.43rem; }
+  .rivet-home-product-caption { font-size: 0.43rem; }
+  .rivet-home-float-note { padding: 0.45rem 0.6rem; }
+  .rivet-home-float-note-top { right: -0.3rem; }
+  .rivet-home-float-note-bottom { left: -0.3rem; }
+  .rivet-home-float-icon { width: 1.6rem; height: 1.6rem; }
+  .rivet-home-float-note strong { font-size: 0.58rem; }
+  .rivet-home-float-note small { font-size: 0.48rem; }
+  .rivet-home-scroll-cue { padding-bottom: 0.8rem; }
+  .rivet-home-signal-strip { grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+  .rivet-home-signal-item { font-size: 0.64rem; }
+  .rivet-home-signal-item:last-child { grid-column: 1 / -1; }
+  .rivet-section { padding-block: 4rem; }
+  .rivet-section-title { font-size: clamp(2.3rem, 11vw, 3.35rem); }
+  .rivet-section-intro { font-size: 0.83rem; }
+  .rivet-flow-line { display: none; }
+  .rivet-flow-steps { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 0.5rem; }
+  .rivet-flow-step { align-items: center; gap: 0.6rem; padding: 0; text-align: center; }
+  .rivet-flow-node { width: 2.65rem; height: 2.65rem; border-radius: 0.75rem; box-shadow: 0 0 0 4px var(--bg-app); }
+  .rivet-flow-step-meta { flex-direction: column; gap: 0.1rem; font-size: 0.58rem; }
+  .rivet-flow-detail { padding: 1.2rem; }
+  .rivet-flow-detail-copy h3 { font-size: 1.6rem; }
+  .rivet-flow-visual { padding: 0.9rem; }
+  .rivet-flow-visual-main { min-height: 7.5rem; gap: 0.7rem; }
+  .rivet-flow-visual-icon { width: 2.6rem; height: 2.6rem; }
+  .rivet-flow-visual-footer { gap: 0.6rem; font-size: 0.47rem; }
+  .rivet-home-capability-grid { grid-template-columns: 1fr; }
+  .rivet-home-capability { min-height: 0; padding: 1.3rem 0 1.6rem; }
+  .rivet-home-capability + .rivet-home-capability { padding-left: 0; border-top: 1px solid var(--home-line); border-left: 0; }
+  .rivet-home-capability h3 { margin-top: 1.4rem; }
+  .rivet-home-capability-rule { right: 0; }
+  .rivet-home-catalogue-visual { padding: 0.8rem; border-radius: 0.8rem; }
+  .rivet-home-catalogue-bottom { flex-wrap: wrap; font-size: 0.51rem; }
+  .rivet-home-boundary-visual { padding: 0.9rem; }
+  .rivet-home-boundary-flow { grid-template-columns: minmax(0, 1fr) minmax(3.5rem, 0.6fr) minmax(0, 1fr); min-height: 11rem; }
+  .rivet-home-boundary-node > div { width: 3.3rem; height: 3.3rem; }
+  .rivet-home-boundary-node strong { font-size: 0.65rem; }
+  .rivet-home-boundary-node small { font-size: 0.52rem; }
+  .rivet-home-boundary-connector-label { font-size: 0.44rem; }
+  .rivet-home-boundary-bottom { align-items: flex-start; flex-direction: column; gap: 0.45rem; font-size: 0.51rem; }
+  .rivet-home-specs-list > div { grid-template-columns: minmax(6.6rem, 0.65fr) minmax(0, 1.35fr); gap: 0.65rem; }
+  .rivet-home-specs-list span { font-size: 0.55rem; }
+  .rivet-home-specs-list strong { font-size: 0.62rem; line-height: 1.6; }
+  .rivet-home-open-source { grid-template-columns: 1fr; gap: 1rem; }
+  .rivet-home-open-source-actions { grid-column: auto; }
+  .rivet-home-final-cta { grid-template-columns: 1fr; margin-block: 3.5rem; padding: 1.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rivet-home *, .rivet-home *::before, .rivet-home *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+  .rivet-home-product-frame { transform: none !important; }
+}
+
+
+html[data-theme="light"] .rivet-home {
+  --home-panel: rgb(255 255 255 / 0.94);
+  --home-panel-strong: rgb(245 248 251 / 0.94);
+  background: var(--bg-app);
+}
+html[data-theme="light"] .rivet-home-hero {
+  background: var(--bg-app);
+}
+html[data-theme="light"] .rivet-home-hero::after { background: linear-gradient(180deg, transparent, var(--bg-app)); }
+html[data-theme="light"] .rivet-home-hero-glow { opacity: 0.09; }
+html[data-theme="light"] .rivet-home-product-frame,
+html[data-theme="light"] .rivet-home-catalogue-visual,
+html[data-theme="light"] .rivet-home-boundary-visual,
+html[data-theme="light"] .rivet-flow-detail { box-shadow: 0 26px 70px -50px rgb(28 51 76 / 0.3); }
+html[data-theme="light"] .rivet-home-final-cta { box-shadow: 0 25px 70px -50px rgb(28 51 76 / 0.25); }
+html[data-theme="light"] .rivet-home-title span,
+html[data-theme="light"] .rivet-section-title span,
+html[data-theme="light"] .rivet-home-final-content h2 span {
+  background-image: linear-gradient(112deg, var(--accent) 8%, #284b6e 60%, var(--accent-hover) 96%);
+}
+
+@media (hover: none) {
+  .rivet-home-float-note { animation: none; }
+  .rivet-home-product-frame { animation: none; transform: none; }
 }

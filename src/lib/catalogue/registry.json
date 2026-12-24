@@ -1,0 +1,373 @@
+[
+  {
+    "id": "jsonplaceholder-posts-get",
+    "name": "List Posts",
+    "category": "development",
+    "method": "GET",
+    "url": "https://jsonplaceholder.typicode.com/posts",
+    "description": "Fetch a collection of sample blog posts. Supports filtering by userId and query params.",
+    "tags": [
+      "posts",
+      "content",
+      "rest"
+    ],
+    "auth": "none",
+    "corsSupport": "browser-tested",
+    "verification": {
+      "status": "browser-tested",
+      "checkedAt": "2026-12-24T04:05:47Z",
+      "note": "Verified Access-Control-Allow-Origin response header with Origin."
+    },
+    "sampleParams": [
+      {
+        "key": "_limit",
+        "value": "10",
+        "enabled": true
+      },
+      {
+        "key": "_page",
+        "value": "1",
+        "enabled": true
+      }
+    ],
+    "websiteUrl": "https://jsonplaceholder.typicode.com",
+    "docsUrl": "https://jsonplaceholder.typicode.com/guide/"
+  },
+  {
+    "id": "jsonplaceholder-single-post",
+    "name": "Get Single Post",
+    "category": "development",
+    "method": "GET",
+    "url": "https://jsonplaceholder.typicode.com/posts/1",
+    "description": "Retrieve a specific post entity by identifier with title and body text.",
+    "tags": [
+      "posts",
+      "single"
+    ],
+    "auth": "none",
+    "corsSupport": "browser-tested",
+    "verification": {
+      "status": "browser-tested",
+      "checkedAt": "2026-12-24T04:05:47Z",
+      "note": "Verified Access-Control-Allow-Origin response header with Origin."
+    },
+    "websiteUrl": "https://jsonplaceholder.typicode.com",
+    "docsUrl": "https://jsonplaceholder.typicode.com/guide/"
+  },
+  {
+    "id": "jsonplaceholder-create-post",
+    "name": "Create Post",
+    "category": "development",
+    "method": "POST",
+    "url": "https://jsonplaceholder.typicode.com/posts",
+    "description": "Submit a sample JSON payload to demonstrate a create request. JSONPlaceholder simulates writes rather than persisting a real record.",
+    "tags": [
+      "create",
+      "post",
+      "payload"
+    ],
+    "auth": "none",
+    "corsSupport": "browser-tested",
+    "verification": {
+      "status": "browser-tested",
+      "checkedAt": "2026-12-24T04:05:47Z",
+      "note": "Verified OPTIONS preflight Access-Control-Allow-Origin response."
+    },
+    "sampleBody": "{\n  \"title\": \"Testing Rivet API Workspace\",\n  \"body\": \"Building and sending HTTP payloads client-side.\",\n  \"userId\": 1\n}",
+    "websiteUrl": "https://jsonplaceholder.typicode.com",
+    "docsUrl": "https://jsonplaceholder.typicode.com/guide/"
+  },
+  {
+    "id": "jsonplaceholder-update-todo",
+    "name": "Update Todo Item",
+    "category": "development",
+    "method": "PUT",
+    "url": "https://jsonplaceholder.typicode.com/todos/1",
+    "description": "Send a replacement representation for an example todo resource. Writes are simulated by the provider.",
+    "tags": [
+      "todos",
+      "put",
+      "update"
+    ],
+    "auth": "none",
+    "corsSupport": "browser-tested",
+    "verification": {
+      "status": "browser-tested",
+      "checkedAt": "2026-12-24T04:05:47Z",
+      "note": "Verified OPTIONS preflight Access-Control-Allow-Origin response."
+    },
+    "sampleBody": "{\n  \"id\": 1,\n  \"title\": \"Review Rivet documentation\",\n  \"completed\": true,\n  \"userId\": 1\n}",
+    "websiteUrl": "https://jsonplaceholder.typicode.com",
+    "docsUrl": "https://jsonplaceholder.typicode.com/guide/"
+  },
+  {
+    "id": "jsonplaceholder-patch-post",
+    "name": "Patch Post Title",
+    "category": "development",
+    "method": "PATCH",
+    "url": "https://jsonplaceholder.typicode.com/posts/1",
+    "description": "Send a partial update for a post resource. Writes are simulated by the provider.",
+    "tags": [
+      "patch",
+      "partial-update"
+    ],
+    "auth": "none",
+    "corsSupport": "browser-tested",
+    "verification": {
+      "status": "browser-tested",
+      "checkedAt": "2026-12-24T04:05:47Z",
+      "note": "Verified OPTIONS preflight Access-Control-Allow-Origin response."
+    },
+    "sampleBody": "{\n  \"title\": \"Updated title via Rivet PATCH\"\n}",
+    "websiteUrl": "https://jsonplaceholder.typicode.com",
+    "docsUrl": "https://jsonplaceholder.typicode.com/guide/"
+  },
+  {
+    "id": "jsonplaceholder-delete-post",
+    "name": "Delete Post",
+    "category": "development",
+    "method": "DELETE",
+    "url": "https://jsonplaceholder.typicode.com/posts/1",
+    "description": "Send a DELETE request for a sample post. The provider simulates the write operation.",
+    "tags": [
+      "delete",
+      "cleanup"
+    ],
+    "auth": "none",
+    "corsSupport": "browser-tested",
+    "verification": {
+      "status": "browser-tested",
+      "checkedAt": "2026-12-24T04:05:47Z",
+      "note": "Verified OPTIONS preflight Access-Control-Allow-Origin response."
+    },
+    "websiteUrl": "https://jsonplaceholder.typicode.com",
+    "docsUrl": "https://jsonplaceholder.typicode.com/guide/"
+  },
+  {
+    "id": "open-meteo-forecast",
+    "name": "Live Weather Forecast",
+    "category": "weather",
+    "method": "GET",
+    "url": "https://api.open-meteo.com/v1/forecast",
+    "description": "Request global weather forecast data. No API key is required for the open-access endpoint.",
+    "tags": [
+      "weather",
+      "forecast",
+      "coordinates"
+    ],
+    "auth": "none",
+    "corsSupport": "browser-tested",
+    "verification": {
+      "status": "browser-tested",
+      "checkedAt": "2026-12-24T04:05:47Z",
+      "note": "Verified Access-Control-Allow-Origin response header with Origin."
+    },
+    "sampleParams": [
+      {
+        "key": "latitude",
+        "value": "40.7128",
+        "enabled": true
+      },
+      {
+        "key": "longitude",
+        "value": "-74.0060",
+        "enabled": true
+      },
+      {
+        "key": "current",
+        "value": "temperature_2m,wind_speed_10m",
+        "enabled": true
+      }
+    ],
+    "websiteUrl": "https://open-meteo.com",
+    "docsUrl": "https://open-meteo.com/en/docs"
+  },
+  {
+    "id": "github-user-octocat",
+    "name": "GitHub User Profile",
+    "category": "social",
+    "method": "GET",
+    "url": "https://api.github.com/users/octocat",
+    "description": "Inspect public GitHub user metadata, repository counts, followers, and profile details.",
+    "tags": [
+      "github",
+      "profile",
+      "git"
+    ],
+    "auth": "none",
+    "corsSupport": "browser-tested",
+    "verification": {
+      "status": "browser-tested",
+      "checkedAt": "2026-12-24T04:05:47Z",
+      "note": "Verified Access-Control-Allow-Origin response header with Origin."
+    },
+    "websiteUrl": "https://github.com",
+    "docsUrl": "https://docs.github.com/en/rest/users/users"
+  },
+  {
+    "id": "github-public-emojis",
+    "name": "GitHub Emoji Directory",
+    "category": "social",
+    "method": "GET",
+    "url": "https://api.github.com/emojis",
+    "description": "List emoji identifiers and image URLs supported by GitHub.",
+    "tags": [
+      "github",
+      "emojis",
+      "reference"
+    ],
+    "auth": "none",
+    "corsSupport": "browser-tested",
+    "verification": {
+      "status": "browser-tested",
+      "checkedAt": "2026-12-24T04:05:47Z",
+      "note": "Verified Access-Control-Allow-Origin response header with Origin."
+    },
+    "websiteUrl": "https://github.com",
+    "docsUrl": "https://docs.github.com/en/rest/emojis/emojis"
+  },
+  {
+    "id": "dummyjson-products",
+    "name": "Product Catalog",
+    "category": "commerce",
+    "method": "GET",
+    "url": "https://dummyjson.com/products",
+    "description": "Browse a catalogue of example e-commerce items with prices, ratings, and stock levels.",
+    "tags": [
+      "storefront",
+      "items",
+      "commerce"
+    ],
+    "auth": "none",
+    "corsSupport": "browser-tested",
+    "verification": {
+      "status": "browser-tested",
+      "checkedAt": "2026-12-24T04:05:47Z",
+      "note": "Verified Access-Control-Allow-Origin response header with Origin."
+    },
+    "sampleParams": [
+      {
+        "key": "limit",
+        "value": "5",
+        "enabled": true
+      },
+      {
+        "key": "skip",
+        "value": "0",
+        "enabled": true
+      }
+    ],
+    "websiteUrl": "https://dummyjson.com",
+    "docsUrl": "https://dummyjson.com/docs/products"
+  },
+  {
+    "id": "dummyjson-add-product",
+    "name": "Add Product Item",
+    "category": "commerce",
+    "method": "POST",
+    "url": "https://dummyjson.com/products/add",
+    "description": "Submit an example product creation payload. The provider simulates the creation response.",
+    "tags": [
+      "commerce",
+      "add",
+      "post"
+    ],
+    "auth": "none",
+    "corsSupport": "browser-tested",
+    "verification": {
+      "status": "browser-tested",
+      "checkedAt": "2026-12-24T04:05:47Z",
+      "note": "Verified OPTIONS preflight Access-Control-Allow-Origin response."
+    },
+    "sampleBody": "{\n  \"title\": \"Precision Mechanical Caliper\",\n  \"category\": \"tools\",\n  \"price\": 49.99,\n  \"stock\": 120\n}",
+    "websiteUrl": "https://dummyjson.com",
+    "docsUrl": "https://dummyjson.com/docs/products"
+  },
+  {
+    "id": "pokeapi-pokemon-ditto",
+    "name": "Pokémon Entity Lookup",
+    "category": "reference",
+    "method": "GET",
+    "url": "https://pokeapi.co/api/v2/pokemon/ditto",
+    "description": "Look up an educational Pokémon resource with abilities, base experience, and game indexes.",
+    "tags": [
+      "pokemon",
+      "reference",
+      "gaming"
+    ],
+    "auth": "none",
+    "corsSupport": "browser-tested",
+    "verification": {
+      "status": "browser-tested",
+      "checkedAt": "2026-12-24T04:05:47Z",
+      "note": "Verified Access-Control-Allow-Origin response header with Origin."
+    },
+    "websiteUrl": "https://pokeapi.co",
+    "docsUrl": "https://pokeapi.co/docs/v2"
+  },
+  {
+    "id": "restcountries-all",
+    "name": "REST Countries Directory",
+    "category": "reference",
+    "method": "GET",
+    "url": "https://restcountries.com/v3.1/name/canada",
+    "description": "Query country information such as capital city, official currencies, languages, and flag vectors.",
+    "tags": [
+      "countries",
+      "geography",
+      "reference"
+    ],
+    "auth": "none",
+    "corsSupport": "browser-tested",
+    "verification": {
+      "status": "browser-tested",
+      "checkedAt": "2026-12-24T04:05:47Z",
+      "note": "Verified Access-Control-Allow-Origin response header with Origin."
+    },
+    "websiteUrl": "https://restcountries.com",
+    "docsUrl": "https://restcountries.com"
+  },
+  {
+    "id": "httpbin-status-codes",
+    "name": "HTTP Status 404 Example",
+    "category": "development",
+    "method": "GET",
+    "url": "https://httpbin.org/status/404",
+    "description": "Request a deliberate 404 response to inspect how Rivet displays non-2xx HTTP responses.",
+    "tags": [
+      "errors",
+      "404",
+      "http-status"
+    ],
+    "auth": "none",
+    "corsSupport": "browser-tested",
+    "verification": {
+      "status": "browser-tested",
+      "checkedAt": "2026-12-24T04:05:47Z",
+      "note": "Verified Access-Control-Allow-Origin response header with Origin."
+    },
+    "websiteUrl": "https://httpbin.org",
+    "docsUrl": "https://httpbin.org"
+  },
+  {
+    "id": "jsonplaceholder-users-list",
+    "name": "User Directory",
+    "category": "social",
+    "method": "GET",
+    "url": "https://jsonplaceholder.typicode.com/users",
+    "description": "Return sample user accounts with nested address, geolocation, and company details.",
+    "tags": [
+      "users",
+      "directory"
+    ],
+    "auth": "none",
+    "corsSupport": "browser-tested",
+    "verification": {
+      "status": "browser-tested",
+      "checkedAt": "2026-12-24T04:05:47Z",
+      "note": "Verified Access-Control-Allow-Origin response header with Origin."
+    },
+    "websiteUrl": "https://jsonplaceholder.typicode.com",
+    "docsUrl": "https://jsonplaceholder.typicode.com/guide/"
+  }
+]

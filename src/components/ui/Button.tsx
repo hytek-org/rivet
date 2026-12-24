@@ -5,30 +5,30 @@ import type { VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap text-xs font-medium transition-colors select-none outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-app)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 rounded-md',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap text-xs font-medium tracking-[-0.01em] transition-all duration-150 select-none outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-app)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 rounded-[var(--radius-control)] active:scale-[0.99]',
   {
     variants: {
       variant: {
         default:
-          'bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] active:bg-[var(--accent-active)] focus-visible:ring-[var(--focus-ring)]',
+          'bg-[var(--accent)] text-[var(--accent-foreground)] border border-[color-mix(in_srgb,var(--accent-foreground)_14%,transparent)] shadow-[inset_0_1px_0_rgb(255_255_255_/_0.18),0_1px_2px_rgb(0_0_0_/_0.18)] hover:bg-[var(--accent-hover)] active:bg-[var(--accent-active)] focus-visible:ring-[var(--focus-ring)]',
         primary:
-          'bg-[var(--text-primary)] text-[var(--text-inverse)] hover:opacity-90 focus-visible:ring-[var(--focus-ring)]',
+          'bg-[var(--accent)] text-[var(--accent-foreground)] border border-[color-mix(in_srgb,var(--accent-foreground)_14%,transparent)] shadow-[inset_0_1px_0_rgb(255_255_255_/_0.18),0_1px_2px_rgb(0_0_0_/_0.18)] hover:bg-[var(--accent-hover)] active:bg-[var(--accent-active)] focus-visible:ring-[var(--focus-ring)]',
         secondary:
-          'bg-[var(--bg-surface-raised)] text-[var(--text-primary)] border border-[var(--border-strong)] hover:bg-[var(--bg-muted)] focus-visible:ring-[var(--focus-ring)]',
+          'bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-color)] shadow-[0_1px_1px_rgb(0_0_0_/_0.06)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-raised)] focus-visible:ring-[var(--focus-ring)]',
         outline:
-          'border border-[var(--border-strong)] bg-transparent text-[var(--text-primary)] hover:bg-[var(--bg-surface-raised)] focus-visible:ring-[var(--focus-ring)]',
+          'border border-[var(--border-color)] bg-transparent text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-raised)] focus-visible:ring-[var(--focus-ring)]',
         ghost:
           'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-raised)] focus-visible:ring-[var(--focus-ring)]',
         destructive:
-          'bg-[var(--danger)] text-white hover:opacity-90 focus-visible:ring-[var(--danger)]',
+          'bg-[var(--danger)] text-white hover:opacity-92 focus-visible:ring-[var(--danger)]',
         destructiveOutline:
-          'border border-[var(--danger)]/40 text-[var(--danger)] hover:bg-[var(--danger-surface)] focus-visible:ring-[var(--danger)]',
+          'border border-[var(--danger)]/35 text-[var(--danger)] hover:bg-[var(--danger-surface)] focus-visible:ring-[var(--danger)]',
       },
       size: {
         xs: 'h-7 px-2.5 text-[11px]',
         sm: 'h-8 px-3 text-xs',
         default: 'h-9 px-3.5 text-xs',
-        lg: 'h-10 px-4 text-sm',
+        lg: 'h-10 px-4 text-[13px]',
         icon: 'size-8 p-0',
         'icon-sm': 'size-7 p-0',
       },
@@ -85,6 +85,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
               viewBox="0 0 24 24"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
             >
               <circle
                 className="opacity-25"

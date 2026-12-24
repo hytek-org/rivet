@@ -8,6 +8,7 @@ import {
 import type { HistoryItem } from '@/lib/history/types'
 import { MethodBadge, StatusBadge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
+import { cn } from '@/lib/utils'
 
 interface HistoryPanelProps {
   open: boolean
@@ -17,15 +18,16 @@ interface HistoryPanelProps {
 
 export function HistoryPanel({ open, onClose, onSelect }: HistoryPanelProps) {
   const [historyItems, setHistoryItems] = React.useState<HistoryItem[]>([])
+  const closeButtonRef = React.useRef<HTMLButtonElement>(null)
 
   const refreshHistory = React.useCallback(() => {
     setHistoryItems(getHistory())
   }, [])
 
   React.useEffect(() => {
-    if (open) {
-      refreshHistory()
-    }
+    if (!open) return
+    refreshHistory()
+    closeButtonRef.current?.focus()
   }, [open, refreshHistory])
 
   React.useEffect(() => {
@@ -54,14 +56,14 @@ export function HistoryPanel({ open, onClose, onSelect }: HistoryPanelProps) {
   const handleDelete = (id: string, e: React.MouseEvent) => {
     e.stopPropagation()
     deleteHistoryItem(id)
-    setHistoryItems((prev) => prev.filter((i) => i.id !== id))
+    setHistoryItems((prev) => prev.filter((item) => item.id !== id))
   }
 
   if (!open) return null
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex justify-end bg-black/45 backdrop-blur-xs"
       onClick={onClose}
       role="presentation"
     >
@@ -69,20 +71,21 @@ export function HistoryPanel({ open, onClose, onSelect }: HistoryPanelProps) {
         role="dialog"
         aria-modal="true"
         aria-label="Request history"
-        className="w-full max-w-md h-full bg-[var(--bg-surface)] border-l border-[var(--border-color)] shadow-2xl flex flex-col"
+        className="flex h-full w-full max-w-md flex-col border-l border-(--border-color) bg-(--bg-surface) shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border-color)]">
+        <div className="flex items-center justify-between border-b border-(--border-color) px-4 py-3">
           <div className="flex items-center gap-2">
-            <History className="size-4 text-[var(--accent)]" />
-            <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+            <History className="size-4 text-(--accent)" strokeWidth={1.8} />
+            <h2 className="text-sm font-semibold text-(--text-primary)">
               Request History
             </h2>
-            <span className="text-xs text-[var(--text-muted)] font-mono">
-              ({historyItems.length})
+            <span className="font-mono text-xs tabular-nums text-(--text-muted)">
+              {historyItems.length}
             </span>
           </div>
+
           <div className="flex items-center gap-1">
             {historyItems.length > 0 && (
               <Button
@@ -90,15 +93,16 @@ export function HistoryPanel({ open, onClose, onSelect }: HistoryPanelProps) {
                 variant="ghost"
                 size="xs"
                 onClick={handleClearAll}
-                className="text-[var(--text-muted)] hover:text-red-500"
+                className="text-(--text-muted) hover:text-(--danger)"
               >
                 Clear all
               </Button>
             )}
             <button
+              ref={closeButtonRef}
               type="button"
               onClick={onClose}
-              className="p-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded"
+              className="rounded-sm p-1.5 text-(--text-muted) transition-colors hover:bg-(--bg-hover) hover:text-(--text-primary)"
               aria-label="Close history"
             >
               <X className="size-4" />
@@ -107,14 +111,14 @@ export function HistoryPanel({ open, onClose, onSelect }: HistoryPanelProps) {
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-3 space-y-2">
+        <div className="flex-1 space-y-2 overflow-y-auto p-3">
           {historyItems.length === 0 ? (
-            <div className="py-16 text-center text-xs text-[var(--text-muted)] space-y-2">
-              <Clock className="size-8 mx-auto opacity-40 mb-2" />
-              <div className="font-medium text-[var(--text-primary)]">
+            <div className="space-y-2 py-16 text-center text-xs text-(--text-muted)">
+              <Clock className="mx-auto mb-2 size-7 opacity-40" strokeWidth={1.6} />
+              <div className="font-medium text-(--text-primary)">
                 No history recorded yet
               </div>
-              <p className="max-w-xs mx-auto">
+              <p className="mx-auto max-w-xs leading-relaxed">
                 Completed requests will automatically appear here.
                 Authentication tokens are stripped for privacy.
               </p>
@@ -127,68 +131,69 @@ export function HistoryPanel({ open, onClose, onSelect }: HistoryPanelProps) {
               return (
                 <div
                   key={item.id}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => {
-                    onSelect(item)
-                    onClose()
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault()
+                  className="group relative rounded-md border border-(--border-color) bg-(--bg-surface-raised) transition-colors hover:border-(--accent)/60"
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
                       onSelect(item)
                       onClose()
-                    }
-                  }}
-                  className="p-3 rounded-md border border-[var(--border-color)] bg-[var(--bg-surface-raised)] hover:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] cursor-pointer transition-colors space-y-2 group"
-                >
-                  <div className="flex items-center justify-between gap-2">
+                    }}
+                    className="block w-full space-y-2 rounded-md p-3 pr-9 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--focus-ring)"
+                  >
                     <div className="flex items-center gap-2 overflow-hidden">
                       <MethodBadge method={item.method} size="sm" />
-                      <span className="text-xs font-mono text-[var(--text-primary)] truncate font-medium">
+                      <span className="truncate font-mono text-xs font-medium text-(--text-primary)">
                         {item.url}
                       </span>
                     </div>
-                    <button
-                      type="button"
-                      onClick={(e) => handleDelete(item.id, e)}
-                      className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 text-[var(--text-muted)] hover:text-red-500 p-1 transition-opacity"
-                      aria-label={`Delete ${item.method} ${item.url}`}
-                      title="Delete entry"
-                    >
-                      <Trash2 className="size-3.5" />
-                    </button>
-                  </div>
 
-                  <div className="flex items-center justify-between text-[11px] font-mono text-[var(--text-muted)] pt-1 border-t border-[var(--border-color)]">
-                    <div className="flex items-center gap-2">
-                      {item.status ? (
-                        <StatusBadge
-                          status={item.status}
-                          statusText={item.statusText}
-                        />
-                      ) : item.error ? (
-                        <span
-                          className={`text-[10px] font-semibold ${
-                            isCancelled
-                              ? 'text-[var(--warning)]'
-                              : 'text-[var(--danger)]'
-                          }`}
-                        >
-                          {isCancelled ? 'Cancelled' : 'Failed'}
+                    <div className="flex items-center justify-between border-t border-(--border-subtle) pt-1.5 font-mono text-[11px] text-(--text-muted)">
+                      <div className="flex items-center gap-2">
+                        {item.status ? (
+                          <StatusBadge
+                            status={item.status}
+                            statusText={item.statusText}
+                          />
+                        ) : item.error ? (
+                          <span
+                            className={cn(
+                              'border-l-2 pl-1.5 text-[10px] font-semibold',
+                              isCancelled
+                                ? 'border-(--warning) text-(--warning)'
+                                : 'border-(--danger) text-(--danger)',
+                            )}
+                          >
+                            {isCancelled ? 'Cancelled' : 'Failed'}
+                          </span>
+                        ) : (
+                          <span>Unavailable</span>
+                        )}
+                        {item.durationMs !== undefined && (
+                          <span className="tabular-nums">
+                            {String(item.durationMs)} ms
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-1 tabular-nums">
+                        <span>
+                          {new Date(item.timestamp).toLocaleTimeString()}
                         </span>
-                      ) : (
-                        <span>Unavailable</span>
-                      )}
-                      {item.durationMs !== undefined && (
-                        <span>{item.durationMs}ms</span>
-                      )}
+                        <ArrowUpRight className="size-3 text-(--accent) opacity-0 transition-opacity group-hover:opacity-100" />
+                      </div>
                     </div>
-                    <div className="flex items-center gap-1">
-                      <span>{new Date(item.timestamp).toLocaleTimeString()}</span>
-                      <ArrowUpRight className="size-3 text-[var(--accent)] opacity-0 group-hover:opacity-100 transition-opacity" />
-                    </div>
-                  </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={(e) => handleDelete(item.id, e)}
+                    className="absolute right-2 top-2.5 rounded-sm p-1 text-(--text-muted) opacity-0 transition-opacity hover:bg-(--bg-hover) hover:text-(--danger) group-hover:opacity-100 focus-visible:opacity-100"
+                    aria-label={`Delete ${item.method} ${item.url}`}
+                    title="Delete entry"
+                  >
+                    <Trash2 className="size-3.5" />
+                  </button>
                 </div>
               )
             })
@@ -196,7 +201,7 @@ export function HistoryPanel({ open, onClose, onSelect }: HistoryPanelProps) {
         </div>
 
         {/* Footer info */}
-        <div className="p-3 bg-[var(--bg-surface-raised)] border-t border-[var(--border-color)] text-[11px] text-[var(--text-muted)]">
+        <div className="border-t border-(--border-color) bg-(--bg-surface-raised) px-3.5 py-2.5 text-[11px] text-(--text-muted)">
           History is saved locally in your browser storage (max 50 items).
         </div>
       </div>

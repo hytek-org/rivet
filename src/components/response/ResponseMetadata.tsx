@@ -1,12 +1,16 @@
+import * as React from 'react'
+import { Check, Copy } from 'lucide-react'
 import type { HttpResponse } from '@/lib/http/types'
 import { MethodBadge, StatusBadge } from '@/components/ui/Badge'
-import { formatBytes } from '@/lib/utils'
+import { copyToClipboard, formatBytes } from '@/lib/utils'
 
 interface ResponseMetadataProps {
   response: HttpResponse
 }
 
 export function ResponseMetadata({ response }: ResponseMetadataProps) {
+  const [copiedUrl, setCopiedUrl] = React.useState(false)
+
   const sizeLabel =
     response.sizeSource === 'empty'
       ? '0 B (empty body)'
@@ -14,14 +18,44 @@ export function ResponseMetadata({ response }: ResponseMetadataProps) {
         ? `${formatBytes(response.sizeBytes, 2)} (binary buffer length)`
         : `${formatBytes(response.sizeBytes, 2)} (${response.sizeBytes.toLocaleString()} bytes decoded UTF-8)`
 
+  const handleCopyUrl = async () => {
+    const ok = await copyToClipboard(response.requestUrl)
+    if (ok) {
+      setCopiedUrl(true)
+      window.setTimeout(() => setCopiedUrl(false), 1500)
+    }
+  }
+
   const items = [
-    { label: 'Target URL', value: response.requestUrl, mono: true },
     {
-      label: 'HTTP Method',
+      label: 'Target URL',
+      value: (
+        <div className="flex items-start justify-between gap-2">
+          <span className="wrap-break-word font-mono text-[11.5px] text-(--text-primary)">
+            {response.requestUrl}
+          </span>
+          <button
+            type="button"
+            onClick={() => void handleCopyUrl()}
+            aria-label="Copy target URL"
+            title="Copy target URL"
+            className="shrink-0 rounded-sm p-1 text-(--text-muted) hover:bg-(--bg-surface-raised) hover:text-(--text-primary)"
+          >
+            {copiedUrl ? (
+              <Check className="size-3.5 text-(--success)" />
+            ) : (
+              <Copy className="size-3.5" />
+            )}
+          </button>
+        </div>
+      ),
+    },
+    {
+      label: 'Method',
       value: <MethodBadge method={response.requestMethod} size="sm" />,
     },
     {
-      label: 'HTTP Status',
+      label: 'Status',
       value: (
         <StatusBadge
           status={response.status}
@@ -30,69 +64,59 @@ export function ResponseMetadata({ response }: ResponseMetadataProps) {
       ),
     },
     {
-      label: 'Latency / Duration',
-      value: `${response.durationMs} ms`,
-      mono: true,
+      label: 'Duration',
+      value: (
+        <span className="font-mono text-[11.5px] tabular-nums">
+          {response.durationMs} ms
+        </span>
+      ),
     },
     {
       label: 'Payload Size',
-      value: sizeLabel,
-      mono: true,
+      value: (
+        <span className="font-mono text-[11.5px] tabular-nums">
+          {sizeLabel}
+        </span>
+      ),
     },
     {
       label: 'Content-Type',
-      value: response.contentType || 'Not specified',
-      mono: true,
+      value: (
+        <span className="font-mono text-[11.5px]">
+          {response.contentType || 'Not specified'}
+        </span>
+      ),
     },
     {
       label: 'Timestamp',
-      value:
-        new Date(response.timestamp).toLocaleTimeString() +
-        ` (${new Date(response.timestamp).toISOString()})`,
-      mono: true,
+      value: (
+        <span className="font-mono text-[11.5px] tabular-nums">
+          {new Date(response.timestamp).toLocaleTimeString()} ·{' '}
+          {new Date(response.timestamp).toISOString()}
+        </span>
+      ),
     },
   ]
 
   return (
     <div className="space-y-4">
-      <div className="border border-[var(--border-color)] rounded-md overflow-hidden bg-[var(--bg-surface)]">
-        <div className="px-3 py-2 bg-[var(--bg-surface-raised)] border-b border-[var(--border-color)] text-xs font-semibold text-[var(--text-primary)]">
-          Execution Details
-        </div>
-        <div className="divide-y divide-[var(--border-color)]">
-          {items.map((item, idx) => (
-            <div
-              key={idx}
-              className="grid grid-cols-[140px_1fr] sm:grid-cols-[180px_1fr] gap-3 px-3 py-2 text-xs"
-            >
-              <span className="text-[var(--text-muted)] font-medium">
-                {item.label}
-              </span>
-              <span
-                className={`text-[var(--text-primary)] break-all ${
-                  item.mono ? 'font-mono text-[11px]' : ''
-                }`}
-              >
-                {item.value}
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
+      <dl className="divide-y divide-(--border-subtle) border-t border-(--border-color)">
+        {items.map((item) => (
+          <div
+            key={item.label}
+            className="grid grid-cols-[120px_1fr] items-baseline gap-3 px-1 py-2.5 text-xs sm:grid-cols-[150px_1fr]"
+          >
+            <dt className="font-medium text-(--text-muted)">{item.label}</dt>
+            <dd className="min-w-0 text-(--text-primary)">{item.value}</dd>
+          </div>
+        ))}
+      </dl>
 
-      {/* Browser Context Explanatory Card */}
-      <div className="p-3 bg-[var(--bg-surface-raised)] border border-[var(--border-color)] rounded-md text-[11px] text-[var(--text-muted)] leading-relaxed space-y-1">
-        <div className="font-semibold text-[var(--text-primary)]">
-          Browser Network Runtime Note
-        </div>
-        <p>
-          Rivet runs client-side in the browser using the native Fetch API.
-          Requests are subject to browser CORS policies. Only CORS-exposed
-          response headers are observable by JavaScript, and payload size
-          reflects the decoded response body rather than compressed wire
-          transfer bytes.
-        </p>
-      </div>
+      <p className="border-l-2 border-(--border-strong) pl-3 text-[11px] leading-relaxed text-(--text-muted)">
+        Executed client-side via native Fetch. Only CORS-exposed response
+        headers are readable by JavaScript, and payload size reflects decoded
+        body bytes rather than compressed wire transfer size.
+      </p>
     </div>
   )
 }

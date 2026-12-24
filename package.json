@@ -11,7 +11,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint",
-    "test": "node --test tests/rivet.test.ts",
+    "validate:catalogue": "node scripts/validate-catalogue.mjs",
+    "test": "node --test tests/rivet.test.ts tests/collections.test.ts",
     "format": "prettier --write . && eslint --fix",
     "check": "prettier --check ."
   },

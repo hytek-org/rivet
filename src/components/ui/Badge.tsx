@@ -8,13 +8,13 @@ export interface MethodBadgeProps extends React.HTMLAttributes<HTMLSpanElement> 
 }
 
 const METHOD_STYLES: Record<HttpMethod, string> = {
-  GET: 'text-[var(--method-get)] bg-[color-mix(in_srgb,var(--method-get)_10%,transparent)] border-[color-mix(in_srgb,var(--method-get)_22%,transparent)]',
-  POST: 'text-[var(--method-post)] bg-[color-mix(in_srgb,var(--method-post)_10%,transparent)] border-[color-mix(in_srgb,var(--method-post)_22%,transparent)]',
-  PUT: 'text-[var(--method-put)] bg-[color-mix(in_srgb,var(--method-put)_10%,transparent)] border-[color-mix(in_srgb,var(--method-put)_22%,transparent)]',
+  GET: 'text-(--method-get) bg-[color-mix(in_srgb,var(--method-get)_9%,transparent)] border-[color-mix(in_srgb,var(--method-get)_24%,transparent)]',
+  POST: 'text-(--method-post) bg-[color-mix(in_srgb,var(--method-post)_9%,transparent)] border-[color-mix(in_srgb,var(--method-post)_24%,transparent)]',
+  PUT: 'text-(--method-put) bg-[color-mix(in_srgb,var(--method-put)_9%,transparent)] border-[color-mix(in_srgb,var(--method-put)_24%,transparent)]',
   PATCH:
-    'text-[var(--method-patch)] bg-[color-mix(in_srgb,var(--method-patch)_10%,transparent)] border-[color-mix(in_srgb,var(--method-patch)_22%,transparent)]',
+    'text-(--method-patch) bg-[color-mix(in_srgb,var(--method-patch)_9%,transparent)] border-[color-mix(in_srgb,var(--method-patch)_24%,transparent)]',
   DELETE:
-    'text-[var(--method-delete)] bg-[color-mix(in_srgb,var(--method-delete)_10%,transparent)] border-[color-mix(in_srgb,var(--method-delete)_22%,transparent)]',
+    'text-(--method-delete) bg-[color-mix(in_srgb,var(--method-delete)_9%,transparent)] border-[color-mix(in_srgb,var(--method-delete)_24%,transparent)]',
 }
 
 export function MethodBadge({
@@ -26,8 +26,10 @@ export function MethodBadge({
   return (
     <span
       className={cn(
-        'inline-flex items-center justify-center font-mono font-semibold border rounded',
-        size === 'sm' ? 'px-1.5 py-0.5 text-[10px]' : 'px-2 py-0.5 text-xs',
+        'inline-flex shrink-0 items-center justify-center rounded-[5px] border font-mono font-semibold tracking-[0.04em] tabular-nums',
+        size === 'sm'
+          ? 'min-w-[46px] px-1.5 py-0.5 text-[10px] leading-4'
+          : 'min-w-[54px] px-2 py-0.5 text-[11px] leading-4',
         METHOD_STYLES[method],
         className,
       )}
@@ -44,54 +46,63 @@ export interface StatusBadgeProps extends React.HTMLAttributes<HTMLSpanElement> 
   error?: boolean
 }
 
+type StatusTone = '2xx' | '3xx' | '4xx' | '5xx' | 'neutral'
+
+function resolveStatusTone(status?: number, error?: boolean): StatusTone {
+  if (error || status === undefined || status === 0) return '5xx'
+  if (status >= 200 && status < 300) return '2xx'
+  if (status >= 300 && status < 400) return '3xx'
+  if (status >= 400 && status < 500) return '4xx'
+  if (status >= 500) return '5xx'
+  return 'neutral'
+}
+
+const STATUS_VAR: Record<StatusTone, string> = {
+  '2xx': 'var(--status-2xx)',
+  '3xx': 'var(--status-3xx)',
+  '4xx': 'var(--status-4xx)',
+  '5xx': 'var(--status-5xx)',
+  neutral: 'var(--text-muted)',
+}
+
 export function StatusBadge({
   status,
   statusText,
   error,
   className,
+  style,
   ...props
 }: StatusBadgeProps) {
-  if (error || status === undefined || status === 0) {
-    return (
-      <span
-        className={cn(
-          'inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-mono font-semibold border text-[var(--status-5xx)] bg-[color-mix(in_srgb,var(--status-5xx)_10%,transparent)] border-[color-mix(in_srgb,var(--status-5xx)_22%,transparent)]',
-          className,
-        )}
-        {...props}
-      >
-        <span className="h-1.5 w-1.5 rounded-full bg-[var(--status-5xx)]" />
-        {status ? `${status} Error` : 'Network Error'}
-      </span>
-    )
-  }
+  const isErrorState = Boolean(error) || status === undefined || status === 0
+  const tone = resolveStatusTone(status, error)
+  const colorVar = STATUS_VAR[tone]
 
-  let statusColor = 'var(--text-muted)'
-  if (status >= 200 && status < 300) statusColor = 'var(--status-2xx)'
-  else if (status >= 300 && status < 400) statusColor = 'var(--status-3xx)'
-  else if (status >= 400 && status < 500) statusColor = 'var(--status-4xx)'
-  else if (status >= 500) statusColor = 'var(--status-5xx)'
+  const label = isErrorState
+    ? status
+      ? `${String(status)} Error`
+      : 'Network Error'
+    : `${String(status)}${statusText ? ` ${statusText}` : ''}`
 
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-mono font-semibold border',
+        'inline-flex shrink-0 items-center gap-1.5 rounded-[5px] border px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums',
         className,
       )}
       style={{
-        color: statusColor,
-        backgroundColor: `color-mix(in srgb, ${statusColor} 10%, transparent)`,
-        borderColor: `color-mix(in srgb, ${statusColor} 22%, transparent)`,
+        color: colorVar,
+        backgroundColor: `color-mix(in srgb, ${colorVar} 9%, transparent)`,
+        borderColor: `color-mix(in srgb, ${colorVar} 24%, transparent)`,
+        ...style,
       }}
       {...props}
     >
       <span
-        className="h-1.5 w-1.5 rounded-full"
-        style={{ backgroundColor: statusColor }}
+        aria-hidden="true"
+        className="h-3 w-[2px] rounded-xs"
+        style={{ backgroundColor: colorVar }}
       />
-      <span>
-        {status} {statusText || ''}
-      </span>
+      <span>{label}</span>
     </span>
   )
 }

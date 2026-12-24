@@ -1,8 +1,7 @@
 import * as React from 'react'
+import { Command, ShieldCheck } from 'lucide-react'
 import { AppHeader } from './AppHeader'
 import { CommandPalette } from '@/components/ui/CommandPalette'
-
-import { Command, ShieldCheck } from 'lucide-react'
 import { RivetLogo } from './brand/RivetLogo'
 
 interface AppLayoutProps {
@@ -41,7 +40,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     <div className="relative flex min-h-screen flex-col overflow-x-clip bg-[var(--bg-app)] text-[var(--text-primary)] antialiased">
       <a
         href="#main-content"
-        className="sr-only z-[100] rounded-md bg-[var(--bg-surface-raised)] px-3 py-2 text-sm font-medium text-[var(--text-primary)] shadow-lg focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        className="sr-only z-[100] rounded-[var(--radius-control)] bg-[var(--bg-surface-raised)] px-3 py-2 text-sm font-medium text-[var(--text-primary)] shadow-lg focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
       >
         Skip to content
       </a>
@@ -52,51 +51,51 @@ export function AppLayout({ children }: AppLayoutProps) {
         {children}
       </main>
 
-      <footer className="mt-auto border-t border-[var(--border-color)] bg-[var(--bg-surface)]">
-        <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-4 px-5 py-5 sm:px-8 lg:flex-row lg:items-center lg:justify-between lg:px-10">
-          <div className="flex min-w-0 items-center gap-3">
-            <RivetLogo />
+      <footer className="mt-auto border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/70">
+        <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-3.5 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+          <div className="flex min-w-0 flex-wrap items-center gap-3">
+            <RivetLogo size={18} />
             <span
               aria-hidden="true"
-              className="hidden h-4 w-px bg-[var(--border-color)] sm:block"
+              className="hidden h-3.5 w-px bg-[var(--border-subtle)] sm:block"
             />
-            <p className="text-xs leading-5 text-[var(--text-muted)]">
-              A focused workspace for inspecting and testing HTTP APIs.
+            <p className="text-xs text-[var(--text-muted)]">
+              Browser-native HTTP inspection &amp; API workspace.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] font-medium text-[var(--text-muted)]">
-            <span className="inline-flex items-center gap-2">
-              <span
-                aria-hidden="true"
-                className="h-1.5 w-1.5 rounded-full bg-emerald-500"
-              />
-              Runs in your browser
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11.5px] text-[var(--text-muted)]">
+            <span className="font-mono text-[11px]">Fetch API</span>
+            <span aria-hidden="true" className="text-[var(--border-strong)]">
+              ·
             </span>
-            <span className="hidden h-3 w-px bg-[var(--border-color)] sm:block" />
             <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck size={13} strokeWidth={1.8} />
-              No account required
+              <ShieldCheck className="size-3.5" strokeWidth={1.8} />
+              Local-only history
             </span>
-            <span className="hidden h-3 w-px bg-[var(--border-color)] sm:block" />
+            <span aria-hidden="true" className="text-[var(--border-strong)]">
+              ·
+            </span>
             <button
               type="button"
               onClick={openCommandPalette}
-              className="inline-flex items-center gap-1.5 rounded-md transition-colors hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              className="inline-flex items-center gap-1.5 rounded px-1 py-0.5 transition-colors hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
               aria-label="Open command palette"
             >
-              <Command size={12} strokeWidth={1.8} />
-              <span>Quick actions</span>
-              <kbd className="ml-0.5 rounded border border-[var(--border-color)] bg-[var(--bg-app)] px-1.5 py-0.5 font-sans text-[10px] text-[var(--text-secondary)]">
-                ⌘ K
+              <Command className="size-3" strokeWidth={1.8} />
+              <span>Palette</span>
+              <kbd className="rounded border border-[var(--border-subtle)] bg-[var(--bg-app)] px-1 py-0.2 font-mono text-[10px] text-[var(--text-secondary)]">
+                ⌘K
               </kbd>
             </button>
-            <span className="hidden h-3 w-px bg-[var(--border-color)] sm:block" />
+            <span aria-hidden="true" className="text-[var(--border-strong)]">
+              ·
+            </span>
             <a
               href="https://github.com/hytek-org/rivet"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-color)] bg-[var(--bg-app)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              className="inline-flex items-center gap-1.5 font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
             >
               <svg
                 className="size-3.5 shrink-0"
@@ -113,7 +112,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                   clipRule="evenodd"
                 />
               </svg>
-              <span>Star on GitHub</span>
+              <span>GitHub</span>
             </a>
           </div>
         </div>

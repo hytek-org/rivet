@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hytek-org/rivet/blob/main/src/lib/catalogue/catalogue.schema.json",
+  "title": "Rivet API catalogue entry",
+  "description": "A static, reviewable endpoint definition for the public API explorer.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "name", "category", "method", "url", "description", "tags", "auth", "corsSupport", "verification"],
+    "properties": {
+      "id": { "type": "string", "minLength": 3, "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+      "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+      "category": { "enum": ["development", "weather", "social", "commerce", "reference"] },
+      "method": { "enum": ["GET", "POST", "PUT", "PATCH", "DELETE"] },
+      "url": { "type": "string", "format": "uri", "pattern": "^https://" },
+      "description": { "type": "string", "minLength": 20, "maxLength": 240 },
+      "tags": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 24 } },
+      "auth": { "enum": ["none", "api-key", "bearer", "basic", "unknown"] },
+      "websiteUrl": { "type": "string", "format": "uri", "pattern": "^https://" },
+      "docsUrl": { "type": "string", "format": "uri", "pattern": "^https://" },
+      "sampleParams": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "value", "enabled"],
+          "properties": {
+            "key": { "type": "string" },
+            "value": { "type": "string" },
+            "enabled": { "type": "boolean" }
+          }
+        }
+      },
+      "sampleBody": { "type": "string", "maxLength": 20000 },
+      "corsSupport": { "enum": ["unknown", "browser-tested"] },
+      "verification": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["status"],
+        "properties": {
+          "status": { "enum": ["not-checked", "browser-tested"] },
+          "checkedAt": { "type": "string", "format": "date-time" },
+          "note": { "type": "string", "maxLength": 240 }
+        }
+      }
+    }
+  }
+}

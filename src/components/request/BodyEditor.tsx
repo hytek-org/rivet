@@ -21,7 +21,6 @@ export function BodyEditor({
 }: BodyEditorProps) {
   const isBodySupported = ['POST', 'PUT', 'PATCH'].includes(method)
 
-  // Real-time JSON validation with line/column extraction
   const validation = React.useMemo(() => {
     if (!isBodySupported || bodyType !== 'json') return { valid: true }
     return validateJsonBody(body)
@@ -31,7 +30,7 @@ export function BodyEditor({
     const trimmed = body.trim()
     if (!trimmed) return
     try {
-      const parsed = JSON.parse(trimmed)
+      const parsed: unknown = JSON.parse(trimmed)
       onChangeBody(JSON.stringify(parsed, null, 2))
     } catch {
       // Keep as-is if invalid
@@ -61,60 +60,46 @@ export function BodyEditor({
 
   if (!isBodySupported) {
     return (
-      <div className="p-6 border border-[var(--border-color)] rounded-md bg-[var(--bg-surface-raised)] text-center text-xs text-[var(--text-muted)]">
-        The HTTP specification and browser{' '}
-        <code className="font-mono">fetch</code> API do not support sending
-        request bodies with{' '}
-        <span className="font-semibold text-[var(--text-primary)]">
-          {method}
-        </span>{' '}
-        requests.
+      <div className="border-y border-(--border-subtle) py-6 text-center text-xs text-(--text-muted)">
+        <code className="font-mono">{method}</code> requests do not send a
+        request body in browser <code className="font-mono">fetch</code>.
       </div>
     )
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2.5">
       {/* Body format bar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1 bg-[var(--bg-surface-raised)] p-0.5 rounded border border-[var(--border-color)]">
-          <button
-            type="button"
-            onClick={() => onChangeType('json')}
-            className={`px-2.5 py-1 text-xs font-medium rounded transition-colors ${
-              bodyType === 'json'
-                ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-2xs font-semibold'
-                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-            }`}
-          >
-            JSON (application/json)
-          </button>
-          <button
-            type="button"
-            onClick={() => onChangeType('text')}
-            className={`px-2.5 py-1 text-xs font-medium rounded transition-colors ${
-              bodyType === 'text'
-                ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-2xs font-semibold'
-                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-            }`}
-          >
-            Raw Text
-          </button>
-          <button
-            type="button"
-            onClick={() => onChangeType('none')}
-            className={`px-2.5 py-1 text-xs font-medium rounded transition-colors ${
-              bodyType === 'none'
-                ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-2xs font-semibold'
-                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-            }`}
-          >
-            None
-          </button>
+        <div
+          role="group"
+          aria-label="Request body format"
+          className="inline-flex items-center rounded-sm border border-(--border-color) bg-(--bg-app) p-0.5"
+        >
+          {(
+            [
+              { id: 'json', label: 'JSON' },
+              { id: 'text', label: 'Raw Text' },
+              { id: 'none', label: 'None' },
+            ] as const
+          ).map((mode) => (
+            <button
+              key={mode.id}
+              type="button"
+              onClick={() => onChangeType(mode.id)}
+              className={`rounded-sm px-2.5 py-1 text-xs font-medium transition-colors ${
+                bodyType === mode.id
+                  ? 'bg-(--bg-surface) font-semibold text-(--text-primary) shadow-2xs'
+                  : 'text-(--text-muted) hover:text-(--text-primary)'
+              }`}
+            >
+              {mode.label}
+            </button>
+          ))}
         </div>
 
         {bodyType !== 'none' && (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             {bodyType === 'json' && (
               <Button
                 type="button"
@@ -123,8 +108,8 @@ export function BodyEditor({
                 onClick={handlePrettify}
                 disabled={!validation.valid || !body.trim()}
               >
-                <Wand2 className="size-3 mr-1" />
-                Format JSON
+                <Wand2 className="size-3" />
+                <span>Format</span>
               </Button>
             )}
             <Button
@@ -133,7 +118,7 @@ export function BodyEditor({
               size="xs"
               onClick={handleLoadSample}
             >
-              Sample JSON
+              Sample
             </Button>
             {body.trim() && (
               <Button
@@ -141,10 +126,10 @@ export function BodyEditor({
                 variant="ghost"
                 size="xs"
                 onClick={handleClear}
-                className="text-[var(--text-muted)] hover:text-red-500"
+                className="text-(--text-muted) hover:text-(--danger)"
               >
-                <Trash2 className="size-3 mr-1" />
-                Clear
+                <Trash2 className="size-3" />
+                <span>Clear</span>
               </Button>
             )}
           </div>
@@ -152,20 +137,29 @@ export function BodyEditor({
       </div>
 
       {bodyType === 'none' ? (
-        <div className="p-6 border border-dashed border-[var(--border-color)] rounded-md text-center text-xs text-[var(--text-muted)]">
+        <div className="border-y border-(--border-subtle) py-6 text-center text-xs text-(--text-muted)">
           No request body will be sent with this {method} request.{' '}
           <button
             type="button"
             onClick={() => onChangeType('json')}
-            className="text-[var(--accent)] hover:underline ml-1 font-medium"
+            className="ml-1 font-medium text-(--accent) hover:underline"
           >
             Add JSON body
           </button>
         </div>
       ) : (
         <div className="space-y-2">
-          <div className="border border-[var(--border-color)] rounded-md overflow-hidden bg-[var(--bg-surface)] focus-within:border-[var(--accent)]">
+          <div
+            className={`overflow-hidden rounded-sm border bg-(--bg-surface) transition-colors ${
+              bodyType === 'json' && body.trim() && !validation.valid
+                ? 'border-(--danger) focus-within:border-(--danger)'
+                : 'border-(--border-color) focus-within:border-(--accent)'
+            }`}
+          >
             <textarea
+              aria-label={
+                bodyType === 'json' ? 'JSON request body' : 'Raw request body'
+              }
               value={body}
               onChange={(e) => onChangeBody(e.target.value)}
               placeholder={
@@ -173,31 +167,31 @@ export function BodyEditor({
                   ? '{\n  "key": "value"\n}'
                   : 'Enter raw request text...'
               }
-              rows={8}
+              rows={9}
               spellCheck={false}
-              className="w-full p-3 font-mono text-xs bg-transparent text-[var(--text-primary)] placeholder:text-[var(--text-muted)] resize-y outline-none leading-relaxed"
+              className="w-full resize-y bg-transparent p-3 font-mono text-xs leading-relaxed text-(--text-primary) placeholder:text-(--text-muted) outline-none"
             />
           </div>
 
-          {/* Validation Feedback Bar */}
           {bodyType === 'json' && body.trim() && (
             <div
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono border ${
+              role="status"
+              className={`flex items-center gap-1.5 rounded-sm border px-2.5 py-1.5 font-mono text-[11px] ${
                 validation.valid
-                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
-                  : 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20'
+                  ? 'border-(--success)/25 bg-(--success-surface) text-(--success)'
+                  : 'border-(--danger)/25 bg-(--danger-surface) text-(--danger)'
               }`}
             >
               {validation.valid ? (
                 <>
                   <CheckCircle2 className="size-3.5 shrink-0" />
-                  <span>Valid JSON structure</span>
+                  <span>Valid JSON · Content-Type: application/json</span>
                 </>
               ) : (
                 <>
                   <AlertCircle className="size-3.5 shrink-0" />
                   <span>
-                    JSON Syntax Error
+                    Invalid JSON
                     {validation.line && validation.column
                       ? ` (line ${validation.line}, col ${validation.column})`
                       : ''}

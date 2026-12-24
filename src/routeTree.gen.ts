@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CollectionsRouteImport } from './routes/collections'
 import { Route as DocsRouteImport } from './routes/docs'
 import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as HistoryRouteImport } from './routes/history'
@@ -18,6 +19,11 @@ import { Route as PlaygroundRouteImport } from './routes/playground'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CollectionsRoute = CollectionsRouteImport.update({
+  id: '/collections',
+  path: '/collections',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DocsRoute = DocsRouteImport.update({
@@ -43,6 +49,7 @@ const PlaygroundRoute = PlaygroundRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/collections': typeof CollectionsRoute
   '/docs': typeof DocsRoute
   '/explore': typeof ExploreRoute
   '/history': typeof HistoryRoute
@@ -50,6 +57,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/collections': typeof CollectionsRoute
   '/docs': typeof DocsRoute
   '/explore': typeof ExploreRoute
   '/history': typeof HistoryRoute
@@ -58,6 +66,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/collections': typeof CollectionsRoute
   '/docs': typeof DocsRoute
   '/explore': typeof ExploreRoute
   '/history': typeof HistoryRoute
@@ -65,14 +74,23 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/docs' | '/explore' | '/history' | '/playground'
+  fullPaths:
+    '/' | '/collections' | '/docs' | '/explore' | '/history' | '/playground'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/docs' | '/explore' | '/history' | '/playground'
-  id: '__root__' | '/' | '/docs' | '/explore' | '/history' | '/playground'
+  to: '/' | '/collections' | '/docs' | '/explore' | '/history' | '/playground'
+  id:
+    | '__root__'
+    | '/'
+    | '/collections'
+    | '/docs'
+    | '/explore'
+    | '/history'
+    | '/playground'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CollectionsRoute: typeof CollectionsRoute
   DocsRoute: typeof DocsRoute
   ExploreRoute: typeof ExploreRoute
   HistoryRoute: typeof HistoryRoute
@@ -86,6 +104,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/collections': {
+      id: '/collections'
+      path: '/collections'
+      fullPath: '/collections'
+      preLoaderRoute: typeof CollectionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/docs': {
@@ -121,6 +146,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CollectionsRoute: CollectionsRoute,
   DocsRoute: DocsRoute,
   ExploreRoute: ExploreRoute,
   HistoryRoute: HistoryRoute,
